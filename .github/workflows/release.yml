@@ -53,8 +53,15 @@ jobs:
             echo "name=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
 
+      # The Windows runners have no GPU, and their software renderer can't
+      # create the editor preview's textures; those two tests run on Linux.
       - name: Test
-        run: cargo test --workspace --locked
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            cargo test --workspace --locked -- --skip preview::tests::
+          else
+            cargo test --workspace --locked
+          fi
 
       - name: Package
         run: scripts/package.sh "${{ steps.version.outputs.name }}"
