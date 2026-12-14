@@ -192,6 +192,26 @@ fn err(e: magnus::Error) -> String {
 
 /// Runs the game until it exits or the host stops it.
 /// Ruby can be started once per process, so this can be called once.
+/// The folder a packaged build keeps Ruby's encoding libraries in, beside
+/// the program (see `scripts/package.sh`).
+pub const BUNDLED_RUBY_DIR: &str = "ruby";
+
+/// Points Ruby at the libraries packed beside the program, when there are
+/// some: a downloaded build carries its own Ruby, whose built-in paths lead
+/// nowhere on the player's machine. Without them even `Encoding::UTF_8` is
+/// missing. Call first thing in `main`, before any other thread starts.
+pub fn use_bundled_ruby() {
+    let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(BUNDLED_RUBY_DIR))) else {
+        return;
+    };
+    if dir.join("enc").is_dir() {
+        // Safe while the program is still single-threaded, as documented.
+        std::env::set_var("RUBYLIB", &dir);
+        // No standard library is packed, so don't go looking for gems.
+        std::env::set_var("RUBYOPT", "--disable-gems");
+    }
+}
+
 pub fn run(config: Config, host: Box<dyn Host>) -> Result<(), String> {
     let result = run_inner(config, host);
     // Dropping the host tells whoever is on the other end that the game is over.

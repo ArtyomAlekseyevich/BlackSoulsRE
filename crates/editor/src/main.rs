@@ -1,3 +1,5 @@
+// A release build on Windows opens no console window beside the editor.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! The editor shell: dockable Viewport, Outliner, Details, Tileset palette,
 //! Content Browser and Output Log panels over the same layered file system
 //! the player uses.
@@ -284,7 +286,7 @@ impl State {
             progression_job: None,
         };
         if state.game_dir.is_none() {
-            state.log.push("No game folder given. Start with: rgx-editor <game-dir>".into());
+            state.log.push("No game folder chosen. Start with: rgx-editor <game-dir>".into());
         }
         state.mount(true);
         state.load_map_infos();
@@ -2674,6 +2676,18 @@ impl eframe::App for Editor {
     }
 }
 
+/// No game found: asks for its folder once and remembers it in `rgx.toml`.
+fn pick_game(home: &std::path::Path) -> Option<PathBuf> {
+    let picked = rfd::FileDialog::new()
+        .set_title("Choose your Black Souls folder (the one with Game.exe)")
+        .set_directory(home)
+        .pick_folder()?;
+    if rgx_core::home::is_game(&picked) {
+        let _ = rgx_core::home::remember_game(home, &picked);
+    }
+    Some(picked)
+}
+
 fn main() -> eframe::Result {
     let args = match parse_args(std::env::args().skip(1)) {
         Ok(a) => a,
@@ -2682,7 +2696,19 @@ fn main() -> eframe::Result {
             std::process::exit(2);
         }
     };
-    let mut state = State::open(args.game_dir, args.mod_name.unwrap_or_else(|| DEFAULT_MOD.into()));
+    // A given game folder is read against where the editor was started;
+    // mods and settings are then found from the editor's home folder.
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let home = rgx_core::home::dir();
+    let game_dir = match args.game_dir {
+        Some(dir) => Some(cwd.join(dir)),
+        None if args.render.out.is_some() => None,
+        None => rgx_core::home::find_game(&home).or_else(|| pick_game(&home)),
+    };
+    if home != cwd && args.render.out.is_none() && args.shot.is_none() {
+        let _ = std::env::set_current_dir(&home);
+    }
+    let mut state = State::open(game_dir, args.mod_name.unwrap_or_else(|| DEFAULT_MOD.into()));
     if args.render.out.is_some() {
         let done = match args.map {
             Some(id) => state.render(id, &args.render),

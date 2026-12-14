@@ -6,7 +6,9 @@ use std::path::PathBuf;
 pub const USAGE: &str = "\
 usage: rgx-player [game-dir] [options]
 
-  game-dir            the game's folder (default: ./game)
+  game-dir            the game's folder (default: ./game, the player's own
+                      folder, or the one remembered in rgx.toml; asked for
+                      on first start when none is found)
   --fullscreen        start fullscreen
   --windowed          start in a window
   --scale N           text and window-contents detail, 1 to 4, or 0 / auto
@@ -14,8 +16,9 @@ usage: rgx-player [game-dir] [options]
   --no-interpolation  show the game's frames without motion smoothing
   --help              this text
 
-Settings are read from rgx.toml in the working directory (created with
-defaults if missing). Options given here apply to this run only.";
+Settings are read from rgx.toml in the working directory if it holds one
+(or game/, mods/ or saves/), else beside the player; it is created with
+defaults if missing. Options given here apply to this run only.";
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Cli {

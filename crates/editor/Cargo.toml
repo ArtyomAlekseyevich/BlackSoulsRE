@@ -16,3 +16,4 @@ eframe = "0.29"
 egui_dock = "0.14"
 # Only used to write `--shot` screenshots; already in the lockfile via rgx-bitmap.
 image = { version = "0.25", default-features = false, features = ["png"] }
+rfd = "0.15"

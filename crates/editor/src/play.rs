@@ -13,13 +13,18 @@ pub struct Running {
     lines: Receiver<String>,
 }
 
-/// The command that starts the player for `game_dir`: the built binary in
-/// `target/debug` when it exists, else `cargo run`.
+/// The command that starts the player for `game_dir`: the player beside the
+/// editor (a downloaded build), the built binary in `target/debug`, else
+/// `cargo run`.
 pub fn player_command(cwd: &Path, game_dir: &Path) -> (PathBuf, Vec<String>) {
-    let bin = cwd.join("target/debug").join(format!("rgx-player{}", std::env::consts::EXE_SUFFIX));
+    let name = format!("rgx-player{}", std::env::consts::EXE_SUFFIX);
+    let beside = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(&name)));
+    let built = cwd.join("target/debug").join(&name);
     let game = game_dir.to_string_lossy().into_owned();
-    if bin.is_file() {
+    if let Some(bin) = beside.filter(|b| b.is_file()) {
         (bin, vec![game])
+    } else if built.is_file() {
+        (built, vec![game])
     } else {
         ("cargo".into(), vec!["run".into(), "-p".into(), "rgx-player".into(), "--".into(), game])
     }

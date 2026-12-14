@@ -12,6 +12,7 @@ wgpu = "22"
 pollster = "0.3"
 gilrs = "0.11"
 toml_edit = "0.25"
+rfd = "0.15"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

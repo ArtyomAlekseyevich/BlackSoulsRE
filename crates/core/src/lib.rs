@@ -1,5 +1,6 @@
 //! Engine pieces shared by the player and the editor.
 
+pub mod home;
 pub mod keys;
 pub mod lights;
 pub mod screen;

@@ -208,6 +208,7 @@ fn parse_press(spec: &str) -> Option<Press> {
 }
 
 fn main() {
+    rgx_runtime::use_bundled_ruby();
     let cwd = std::env::current_dir().unwrap_or_default();
     let mut args = std::env::args().skip(1);
     let mut game_dir = None;

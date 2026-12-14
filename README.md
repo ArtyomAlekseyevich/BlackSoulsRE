@@ -15,6 +15,16 @@ A modern engine, player and map editor for **Black Souls** and other RPG Maker V
 
 > **No game files are included.** You need your own legally obtained copy of the game. Nothing from it is in this repository, and the engine does not modify it.
 
+## Download
+
+Ready-to-run builds for **Windows** and **Linux** are on the [Releases page](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/releases/latest). There is nothing else to install.
+
+1. Unpack the download anywhere.
+2. Start `rgx-player` (`rgx-player.exe` on Windows).
+3. The first time, pick your Black Souls folder (the one with `Game.exe`). The choice is remembered in `rgx.toml`.
+
+Settings, mods and saves are kept beside the player. The game's own folder and saves are never changed.
+
 ## Building
 
 Requirements:
@@ -27,7 +37,9 @@ Requirements:
 cargo build --release
 ```
 
-This builds these binaries:
+`scripts/package.sh <version>` builds the same self-contained package as the releases, with the Ruby library bundled. Pushing a `v*` tag runs it on GitHub for both systems and publishes a release.
+
+`cargo build` gives these binaries:
 
 | Binary         | What it is                                                     |
 |----------------|----------------------------------------------------------------|
@@ -44,7 +56,7 @@ Copy or link your game folder (the one with `Game.exe` and `Game.rgss3a`) to `ga
 rgx-player path/to/game
 ```
 
-Settings are kept in `rgx.toml` in the working folder, which is created with comments the first time you run the player. Press F1 in game to see the current key bindings.
+Settings are kept in `rgx.toml` (in the working folder when it has one, otherwise beside the player), which is created with comments the first time you run the player. Press F1 in game to see the current key bindings.
 
 | Key              | Action                                                        |
 |------------------|---------------------------------------------------------------|

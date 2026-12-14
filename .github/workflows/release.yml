@@ -1,0 +1,105 @@
+name: Release
+
+# Push a tag like v0.1.0 to build Linux and Windows packages and publish
+# them as a GitHub release. Run it by hand to build the packages without
+# releasing (they appear as downloads on the workflow run).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported Ubuntu, so the build runs on older glibc too.
+          - os: ubuntu-22.04
+            archive: tar.gz
+          - os: windows-2022
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev libclang-dev mesa-vulkan-drivers
+
+      # Ruby with headers for the embedded interpreter, and a Rust toolchain
+      # that links against it (GNU on Windows, to match RubyInstaller).
+      - uses: oxidize-rb/actions/setup-ruby-and-rust@v1
+        with:
+          ruby-version: "3.4"
+          rustup-toolchain: stable
+          cache-version: v1
+          cargo-cache: true
+
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Package
+        run: scripts/package.sh "${{ steps.version.outputs.name }}"
+
+      # Start the packaged engine on a stand-in game, with only the
+      # package's own files to find Ruby in.
+      - name: Smoke test the package
+        run: |
+          name="BlackSoulsRE-${{ steps.version.outputs.name }}"
+          mkdir smoke
+          ruby packaging/smoke_game.rb smoke/game
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z x -bso0 "dist/$name-windows-x86_64.zip" -osmoke
+            dir="smoke/$name-windows-x86_64"
+            # Nothing on PATH but Windows itself.
+            out=$(cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-run.exe ../game --frames 30 2>&1) || { echo "$out"; exit 1; }
+            (cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-player.exe --help > /dev/null)
+          else
+            tar -xzf "dist/$name-linux-x86_64.tar.gz" -C smoke
+            dir="smoke/$name-linux-x86_64"
+            out=$(cd "$dir" && env -u LD_LIBRARY_PATH ./rgx-run ../game --frames 30 2>&1) || { echo "$out"; exit 1; }
+            (cd "$dir" && ./rgx-player --help > /dev/null)
+          fi
+          echo "$out"
+          grep -q "smoke ok" <<< "$out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          path: dist/*.${{ matrix.archive }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Black Souls RE $GITHUB_REF_NAME" \
+            --notes-file packaging/release-notes.md

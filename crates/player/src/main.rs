@@ -1,10 +1,12 @@
+// A release build on Windows opens no console window beside the game.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 //! The game window. The game's scripts run on a logic thread at their own
 //! fixed rate and hand finished frames to this thread, which draws them at
 //! the display's rate and resolution.
 //!
 //! Usage: rgx-player [game-dir] [options]     (see `--help`)
 //!
-//! Settings live in `rgx.toml` in the working directory. Engine keys: F1
+//! Settings live in `rgx.toml` (see `rgx_core::home`). Engine keys: F1
 //! lists bindings, F2 frame rates in the title, F3 testing kit (on the map),
 //! F4 interpolation, F10
 //! scaling mode, F11 or Alt+Enter fullscreen, F12 restart. The mouse works
@@ -23,6 +25,7 @@ use cli::Overridden;
 use display::{choose_present_mode, initial_window_size, text_scale, window_title};
 use gamepad::Gamepads;
 use input::{merged_bits, KeyTable, BUTTONS, HOTKEYS, MOUSE_HELP, PAD_HELP};
+use rgx_core::home;
 use rgx_core::screen::{fit, Fit};
 use rgx_gfx::scene::{interpolate, Cmd};
 use rgx_gfx::{Frame, Renderer};
@@ -625,7 +628,7 @@ impl ApplicationHandler for App {
         };
         if let Some(start) = self.start.take() {
             if let Err(e) = start.spawn(width, height) {
-                eprintln!("could not start the game: {e}");
+                tell_user(&format!("Could not start the game: {e}"));
                 self.exit_code = 1;
                 event_loop.exit();
             }
@@ -769,6 +772,50 @@ fn game_title(game_dir: &Path) -> String {
         .unwrap_or_else(|| "rgx player".to_string())
 }
 
+/// Shown on the console and, for a player started without one, in a box.
+fn tell_user(text: &str) {
+    eprintln!("{text}");
+    if cfg!(windows) || std::env::var_os("TERM").is_none() {
+        rfd::MessageDialog::new()
+            .set_title("Black Souls RE")
+            .set_description(text)
+            .set_level(rfd::MessageLevel::Error)
+            .show();
+    }
+}
+
+/// First start with no game found: asks for the game's folder and remembers
+/// it in the settings file. None when the player should quit.
+fn pick_game(home: &Path) -> Option<PathBuf> {
+    eprintln!("no game folder found; asking for one");
+    let mut start = home.to_path_buf();
+    loop {
+        let picked = rfd::FileDialog::new()
+            .set_title("Choose your Black Souls folder (the one with Game.exe)")
+            .set_directory(&start)
+            .pick_folder()?;
+        if home::is_game(&picked) {
+            if let Err(e) = home::remember_game(home, &picked) {
+                eprintln!("could not remember the game folder: {e}");
+            }
+            return Some(picked);
+        }
+        let again = rfd::MessageDialog::new()
+            .set_title("Black Souls RE")
+            .set_description(format!(
+                "{} doesn't look like the game's folder.\n\nChoose the folder that holds Game.exe and Game.ini.",
+                picked.display()
+            ))
+            .set_level(rfd::MessageLevel::Warning)
+            .set_buttons(rfd::MessageButtons::OkCancel)
+            .show();
+        if again != rfd::MessageDialogResult::Ok {
+            return None;
+        }
+        start = picked;
+    }
+}
+
 fn run() -> i32 {
     let cli = match cli::parse(std::env::args().skip(1)) {
         Ok(cli) => cli,
@@ -777,13 +824,8 @@ fn run() -> i32 {
             return 2;
         }
     };
-    let cwd = match std::env::current_dir() {
-        Ok(d) => d,
-        Err(e) => {
-            eprintln!("no working directory: {e}");
-            return 1;
-        }
-    };
+    // Settings, mods and saves live here; see `rgx_core::home`.
+    let cwd = home::dir();
     let settings_path = cwd.join(settings::FILE_NAME);
     if cli.help {
         let loaded = settings::load_or_create(&settings_path, false);
@@ -802,9 +844,15 @@ fn run() -> i32 {
         eprintln!("warning: {w}");
     }
 
-    let game_dir = cwd.join(cli.game_dir.clone().unwrap_or_else(|| "game".into()));
+    let game_dir = match &cli.game_dir {
+        Some(dir) => std::env::current_dir().unwrap_or_default().join(dir),
+        None => match home::find_game(&cwd).or_else(|| pick_game(&cwd)) {
+            Some(dir) => dir,
+            None => return 1,
+        },
+    };
     if !game_dir.is_dir() {
-        eprintln!("game folder not found: {}", game_dir.display());
+        tell_user(&format!("Game folder not found: {}", game_dir.display()));
         return 1;
     }
     install_signal_handlers();
@@ -825,7 +873,7 @@ fn run() -> i32 {
     let event_loop = match EventLoop::new() {
         Ok(l) => l,
         Err(e) => {
-            eprintln!("could not open a window: {e}");
+            tell_user(&format!("Could not open a window: {e}"));
             return 1;
         }
     };
@@ -884,6 +932,7 @@ fn run() -> i32 {
 }
 
 fn main() {
+    rgx_runtime::use_bundled_ruby();
     let code = run();
     // The logic thread may be mid-frame; leaving now is the clean way out.
     std::process::exit(code);

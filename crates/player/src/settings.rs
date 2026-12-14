@@ -1,4 +1,4 @@
-//! `rgx.toml`: the player's settings file in the working directory.
+//! `rgx.toml`: the player's settings file (see `rgx_core::home`).
 //!
 //! Every setting is optional. A value of the wrong type or out of range is
 //! reported and replaced by its default, and names the player does not know
@@ -9,11 +9,15 @@ use rgx_core::screen::Fit;
 use std::path::Path;
 use toml_edit::{DocumentMut, Item};
 
-pub const FILE_NAME: &str = "rgx.toml";
+pub const FILE_NAME: &str = rgx_core::home::SETTINGS_FILE;
 
 /// Written when no settings file exists yet.
 pub const DEFAULT_FILE: &str = r#"# rgx player settings. Delete this file to get the defaults back.
 # Command-line options override these for one run without changing the file.
+
+# The game's folder, if it is not in a "game" folder next to the player.
+# Filled in when you pick the folder on first start.
+# game_dir = ""
 
 # Start in borderless fullscreen (F11 or Alt+Enter toggles it).
 fullscreen = false
@@ -149,6 +153,7 @@ pub fn parse_text_scale(value: &str) -> Option<TextScale> {
 }
 
 const KNOWN: &[&str] = &[
+    "game_dir",
     "fullscreen",
     "scaling",
     "interpolation",
