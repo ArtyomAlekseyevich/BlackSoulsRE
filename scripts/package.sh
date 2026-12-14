@@ -60,13 +60,35 @@ if [ "$os" = linux ]; then
         fi
     done
 else
-    # RubyInstaller keeps the Ruby DLL in bin/ and its helpers in
-    # bin/ruby_builtin_dlls/; Windows looks for them beside the .exe.
+    # Windows looks for DLLs beside the .exe. Follow the imports of the
+    # programs (and of Ruby's encoding libraries, copied below) and copy
+    # every DLL that comes from Ruby or its MSYS2 toolchain rather than
+    # from Windows itself, repeating until nothing new turns up.
     rubybin="$(ruby -e 'print RbConfig::CONFIG["bindir"]')"
-    cp "$rubybin"/*.dll "$stage/"
-    if [ -d "$rubybin/ruby_builtin_dlls" ]; then
-        cp "$rubybin"/ruby_builtin_dlls/*.dll "$stage/"
+    search=("$rubybin" "$rubybin/ruby_builtin_dlls")
+    if [ -n "${RI_DEVKIT:-}" ]; then
+        search+=("$(cygpath -u "$RI_DEVKIT")/ucrt64/bin")
     fi
+    archdir="$(ruby -e 'print RbConfig::CONFIG["rubyarchdir"]')"
+    pending=("$stage"/*.exe $(find "$archdir/enc" -name '*.so'))
+    declare -A seen=()
+    while [ ${#pending[@]} -gt 0 ]; do
+        file="${pending[0]}"
+        pending=("${pending[@]:1}")
+        for dll in $(objdump -p "$file" | awk '/DLL Name:/ { print $3 }'); do
+            key="${dll,,}"
+            [ -n "${seen[$key]:-}" ] && continue
+            seen[$key]=1
+            for dir in "${search[@]}"; do
+                if [ -f "$dir/$dll" ]; then
+                    cp "$dir/$dll" "$stage/"
+                    pending+=("$stage/$dll")
+                    break
+                fi
+            done
+        done
+    done
+    echo "bundled DLLs:" "$stage"/*.dll
 fi
 
 # Ruby's encoding tables; without them not even UTF-8 is known. The
