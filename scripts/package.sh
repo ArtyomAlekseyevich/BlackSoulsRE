@@ -88,6 +88,23 @@ else
             done
         done
     done
+    # Anything else imported should come with Windows. The shader compiler
+    # (d3dcompiler_47.dll) is missing from some editions, so a copy from the
+    # Windows SDK's redistributables goes along when it is.
+    sdk_redist="$(ls -d "/c/Program Files (x86)/Windows Kits/10/Redist/D3D/x64" 2>/dev/null || true)"
+    for dll in "${!seen[@]}"; do
+        [[ "$dll" == api-ms-* || -f "$stage/$dll" ]] && continue
+        if ! ls /c/Windows/System32 | grep -qix "$dll"; then
+            if [ -n "$sdk_redist" ] && [ -f "$sdk_redist/$dll" ]; then
+                cp "$sdk_redist/$dll" "$stage/"
+            else
+                echo "warning: $dll is imported but neither bundled nor part of this Windows" >&2
+            fi
+        fi
+    done
+    if [ ! -f "$stage/d3dcompiler_47.dll" ] && [ -n "$sdk_redist" ]; then
+        cp "$sdk_redist/d3dcompiler_47.dll" "$stage/"
+    fi
     echo "bundled DLLs:" "$stage"/*.dll
 fi
 
