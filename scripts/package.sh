@@ -65,7 +65,13 @@ else
     # every DLL that comes from Ruby or its MSYS2 toolchain rather than
     # from Windows itself, repeating until nothing new turns up.
     rubybin="$(ruby -e 'print RbConfig::CONFIG["bindir"]')"
-    search=("$rubybin" "$rubybin/ruby_builtin_dlls")
+    # The Ruby DLL's embedded manifest names a side-by-side assembly,
+    # ruby_builtin_dlls: that folder, with its .manifest, must sit beside
+    # it or Windows refuses to start the program (0xC0150002).
+    if [ -d "$rubybin/ruby_builtin_dlls" ]; then
+        cp -r "$rubybin/ruby_builtin_dlls" "$stage/"
+    fi
+    search=("$rubybin")
     if [ -n "${RI_DEVKIT:-}" ]; then
         search+=("$(cygpath -u "$RI_DEVKIT")/ucrt64/bin")
     fi
@@ -79,6 +85,7 @@ else
             key="${dll,,}"
             [ -n "${seen[$key]:-}" ] && continue
             seen[$key]=1
+            [ -f "$stage/ruby_builtin_dlls/$dll" ] && continue
             for dir in "${search[@]}"; do
                 if [ -f "$dir/$dll" ]; then
                     cp "$dir/$dll" "$stage/"
