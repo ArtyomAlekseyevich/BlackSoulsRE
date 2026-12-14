@@ -53,12 +53,12 @@ jobs:
             echo "name=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
 
-      # The Windows runners have no GPU, and their software renderer can't
-      # create the editor preview's textures; those two tests run on Linux.
+      # The Windows runners have no GPU, and their software renderer (WARP)
+      # gives up on the lighting shaders; the rendering tests run on Linux.
       - name: Test
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            cargo test --workspace --locked -- --skip preview::tests::
+            cargo test --workspace --locked -- --skip preview::tests:: --skip render::tests::
           else
             cargo test --workspace --locked
           fi
