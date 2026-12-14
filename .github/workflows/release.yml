@@ -68,32 +68,37 @@ jobs:
 
       # Start the packaged engine on a stand-in game, with only the
       # package's own files to find Ruby in.
-      - name: Smoke test the package
+      - name: Smoke test the package (Linux)
+        if: runner.os == 'Linux'
         run: |
-          name="BlackSoulsRE-${{ steps.version.outputs.name }}"
+          name="BlackSoulsRE-${{ steps.version.outputs.name }}-linux-x86_64"
           mkdir smoke
           ruby packaging/smoke_game.rb smoke/game
-          if [ "$RUNNER_OS" = Windows ]; then
-            7z x -bso0 "dist/$name-windows-x86_64.zip" -osmoke
-            dir="smoke/$name-windows-x86_64"
-            # Nothing on PATH but Windows itself.
-            out=$(cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-run.exe ../game --frames 30 2>&1) || {
-              code=$?; echo "$out"; echo "rgx-run exit code $code"
-              (cd "$dir" && ldd ./rgx-run.exe) || true
-              echo "-- with the full PATH:"; (cd "$dir" && ./rgx-run.exe ../game --frames 30) || echo "exit $?"
-              echo "-- through PowerShell:"
-              (cd "$dir" && powershell -NoProfile -Command '$p = Start-Process -FilePath .\rgx-run.exe -ArgumentList "..\game","--frames","30" -NoNewWindow -Wait -PassThru; "0x{0:X8}" -f $p.ExitCode') || true
-              exit 1
-            }
-            (cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-player.exe --help > /dev/null)
-          else
-            tar -xzf "dist/$name-linux-x86_64.tar.gz" -C smoke
-            dir="smoke/$name-linux-x86_64"
-            out=$(cd "$dir" && env -u LD_LIBRARY_PATH ./rgx-run ../game --frames 30 2>&1) || { echo "$out"; exit 1; }
-            (cd "$dir" && ./rgx-player --help > /dev/null)
-          fi
+          tar -xzf "dist/$name.tar.gz" -C smoke
+          cd "smoke/$name"
+          out=$(env -u LD_LIBRARY_PATH ./rgx-run ../game --frames 30 2>&1) || { echo "$out"; exit 1; }
           echo "$out"
           grep -q "smoke ok" <<< "$out"
+          ./rgx-player --help > /dev/null
+
+      # The same from PowerShell, the way Explorer would start it: nothing
+      # on PATH but Windows itself.
+      - name: Smoke test the package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = "BlackSoulsRE-${{ steps.version.outputs.name }}-windows-x86_64"
+          ruby packaging/smoke_game.rb smoke/game
+          Expand-Archive "dist/$name.zip" -DestinationPath smoke
+          Set-Location "smoke/$name"
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $out = & .\rgx-run.exe ..\game --frames 30 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Output $out
+          if ($code -ne 0) { throw ("rgx-run failed with exit code 0x{0:X8}" -f $code) }
+          if ($out -notmatch "smoke ok") { throw "rgx-run did not print the smoke line" }
+          & .\rgx-player.exe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw ("rgx-player failed with exit code 0x{0:X8}" -f $LASTEXITCODE) }
 
       - uses: actions/upload-artifact@v4
         if: always()
