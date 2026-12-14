@@ -1,0 +1,35 @@
+# Gothel's tower (outdoor): overgrown courtyard at the foot of the witch's tower at dusk; low sun, lamplight in the tower's small windows.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 150
+outdoor = true
+shadows = true
+
+[[light]]
+id = "tower window upper"
+x = 12
+y = 0
+radius = 2
+color = "#ffc070"
+intensity = 0.8
+flicker = 0.1
+height = 2
+
+[[light]]
+id = "tower window lower"
+x = 12
+y = 3
+radius = 2
+color = "#ffc070"
+intensity = 0.8
+flicker = 0.1
+height = 2

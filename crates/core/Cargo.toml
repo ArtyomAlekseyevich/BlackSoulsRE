@@ -1,0 +1,8 @@
+[package]
+name = "rgx-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rgx-formats = { path = "../formats" }
+toml_edit = "0.25"

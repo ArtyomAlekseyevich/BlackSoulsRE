@@ -1,0 +1,69 @@
+# Behemoth Ranch, floor 5 (indoor): two brick rooms linked by a long passage; grey overcast daylight through windows in the rooms' north walls (outer, with only void behind), torches in sconces on the passage's east wall.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+
+[sky]
+color = "#c8d0dc"
+intensity = 1.0
+direction = 115
+
+[[window]]
+x = 10
+y = 3
+height = 1
+style = "square"
+drop = 1
+length = 4
+
+[[window]]
+x = 14
+y = 3
+height = 1
+style = "square"
+drop = 1
+length = 4
+
+[[window]]
+x = 10
+y = 28
+height = 1
+style = "square"
+drop = 1
+length = 5
+
+[[window]]
+x = 14
+y = 28
+height = 1
+style = "square"
+drop = 1
+length = 5
+
+[[light]]
+id = "passage lantern north"
+x = 12.15
+y = 14
+radius = 4
+color = "#ffb060"
+intensity = 0.9
+flicker = 0.3
+height = 1.6
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 4 }
+
+[[light]]
+id = "passage lantern south"
+x = 12.15
+y = 22
+radius = 4
+color = "#ffb060"
+intensity = 0.9
+flicker = 0.3
+height = 1.6
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 4 }

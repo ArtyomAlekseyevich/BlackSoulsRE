@@ -1,0 +1,20 @@
+/target
+
+# Your own copy of the game, anything extracted from it, and your saves
+# stay local. Nothing from the game is distributed here.
+/game
+/extracted
+/saves
+
+# Mods: only the ones made for this project are shared. Mods built from
+# the game's own data or text (map edits, translations) stay local.
+/mods/*
+!/mods/lighting/
+!/mods/rebrand/
+/disabled_mods
+
+# Local settings, logs and screenshots.
+/rgx.toml
+*.log
+/shots
+/reddit

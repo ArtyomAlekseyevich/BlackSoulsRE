@@ -1,0 +1,82 @@
+# Trial arena (underground gargoyle shrine): four braziers and the faint glow of the two crystal pillars.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+
+[sky]
+intensity = 0
+
+[[light]]
+id = "brazier 1"
+x = 18
+y = 27
+radius = 4.5
+color = "#ffa850"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "brazier 2"
+x = 28
+y = 27
+radius = 4.5
+color = "#ffa850"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "brazier 3"
+x = 18
+y = 32
+radius = 4.5
+color = "#ffa850"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "brazier 4"
+x = 28
+y = 32
+radius = 4.5
+color = "#ffa850"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "crystal pillar 1"
+x = 19
+y = 25
+radius = 2.5
+color = "#7fe0ff"
+intensity = 0.5
+pulse = 0.25
+pulse_period = 160
+shadows = false
+height = 1.5
+
+[[light]]
+id = "crystal pillar 2"
+x = 27
+y = 25
+radius = 2.5
+color = "#7fe0ff"
+intensity = 0.5
+pulse = 0.25
+pulse_period = 170
+shadows = false
+height = 1.5

@@ -1,0 +1,18 @@
+[package]
+name = "rgx-runtime"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "rgx-run"
+path = "src/main.rs"
+
+[dependencies]
+rgx-core = { path = "../core" }
+rgx-formats = { path = "../formats" }
+magnus = { version = "0.9", features = ["embed"] }
+flate2 = "1"
+rgx-bitmap = { path = "../bitmap" }
+rgx-gfx = { path = "../gfx" }
+rgx-audio = { path = "../audio" }
+image = { version = "0.25", default-features = false, features = ["png"] }

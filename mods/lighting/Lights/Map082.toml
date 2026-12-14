@@ -1,0 +1,60 @@
+# Outdoor defiled swamp below great cliffs at a bruised dusk: low red sun, braziers and a campfire on the shores, sparkles, warp rings.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.5
+
+[sky]
+color = "#f0a078"
+intensity = 0.55
+direction = 150
+outdoor = true
+shadows = true
+
+# Braziers.
+[[graphic]]
+name = "!Other2"
+index = 7
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 1
+size = 0.4
+
+# Campfire (embers until kindled).
+[[graphic]]
+name = "!Flame"
+index = 2
+radius = 2.5
+color = "#ff7a30"
+intensity = 0.55
+flicker = 0.35
+height = 0.5
+size = 0.4
+
+# Item sparkles.
+[[graphic]]
+name = "!Flame"
+index = 6
+radius = 1
+color = "#fff0c0"
+intensity = 0.4
+pulse = 0.3
+pulse_period = 90
+height = 0.3
+
+# Warp rings and mist.
+[[graphic]]
+name = "!Flame"
+index = 7
+radius = 1.8
+color = "#b8d8ff"
+intensity = 0.55
+pulse = 0.25
+pulse_period = 150
+height = 0.3
+

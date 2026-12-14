@@ -1,0 +1,13 @@
+[package]
+name = "rgx-gfx"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rgx-tilemap = { path = "../tilemap" }
+wgpu = "22"
+bytemuck = "1"
+pollster = "0.3"
+
+[dev-dependencies]
+png = "0.18"

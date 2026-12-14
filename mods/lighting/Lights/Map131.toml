@@ -1,0 +1,49 @@
+# Blood-soaked two-room house full of corpses on the road to the old town: grey overcast daylight through barred windows only.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.7
+
+[sky]
+color = "#c8d0dc"
+intensity = 1.0
+direction = 95
+
+[[window]]
+id = "west barred"
+x = 6
+y = 3.3
+height = 0.8
+style = "none"
+drop = 0.7
+length = 6
+
+[[window]]
+id = "east 1"
+x = 14
+y = 3.5
+height = 1
+style = "square"
+drop = 0.5
+length = 6
+
+[[window]]
+id = "east 2"
+x = 18
+y = 3.5
+height = 1
+style = "square"
+drop = 0.5
+length = 6
+
+[[window]]
+id = "west 2"
+x = 8
+y = 3.5
+height = 1
+style = "square"
+drop = 0.5
+length = 6

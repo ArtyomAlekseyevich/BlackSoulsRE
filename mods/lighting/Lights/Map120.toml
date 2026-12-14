@@ -1,0 +1,32 @@
+# Small wooden bedroom (love event): moonlight through a window over the bed, a candle on the shelf.
+ambient = "#000000"
+darkness = 1
+glow = 0.3
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+
+[sky]
+color = "#8098d8"
+intensity = 0.6
+direction = 95
+
+[[window]]
+x = 20
+y = 8
+height = 2
+style = "square"
+drop = 0
+length = 4
+
+[[light]]
+id = "shelf candle"
+x = 19
+y = 7.95
+radius = 3.5
+color = "#ffd9a0"
+intensity = 1.0
+flicker = 0.12
+height = 1.2
+sprite = { name = "!Flame", index = 1, direction = 2 }

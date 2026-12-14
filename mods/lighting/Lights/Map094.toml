@@ -1,0 +1,15 @@
+# Outdoor secret flower garden (second clearing, a stone dragon guardian) in the forest, soft late-morning sun through the canopy; no other sources.
+ambient = "#000000"
+darkness = 1
+glow = 0.3
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.5
+
+[sky]
+color = "#fff4e0"
+intensity = 0.9
+direction = 105
+outdoor = true
+shadows = true

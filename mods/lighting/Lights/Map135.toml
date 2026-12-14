@@ -1,0 +1,232 @@
+# Ruined succubus church (boss hall): pale daylight through the stained glass (lowest tier throws coloured beams on the floor, the gable tiers only glow), standing candelabras against the walls flanking the chancel stair and by the entrance, the white wisp.
+ambient = "#000000"
+darkness = 1
+glow = 0.4
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+
+[sky]
+color = "#dfe4f0"
+intensity = 0.7
+direction = 95
+
+# Lowest tier of stained glass: coloured beams reach the floor behind the altar.
+[[window]]
+x = 6
+y = 8.5
+height = 1
+style = "none"
+drop = 0.5
+length = 6
+color = "#ffb868"
+intensity = 1.2
+
+[[window]]
+x = 7
+y = 8.5
+height = 1
+style = "none"
+drop = 0.5
+length = 6
+color = "#b090ff"
+intensity = 1.2
+
+[[window]]
+x = 9
+y = 8.5
+height = 1
+style = "none"
+drop = 0.5
+length = 6
+color = "#78c8ff"
+intensity = 1.2
+
+[[window]]
+x = 10
+y = 8.5
+height = 1
+style = "none"
+drop = 0.5
+length = 6
+color = "#d090ff"
+intensity = 1.2
+
+[[window]]
+x = 14
+y = 8.5
+height = 1
+style = "none"
+drop = 0.5
+length = 6
+color = "#80f0a8"
+intensity = 1.2
+
+[[window]]
+x = 15
+y = 8.5
+height = 1
+style = "none"
+drop = 0.5
+length = 6
+color = "#ff8888"
+intensity = 1.2
+
+# Upper tiers, high in the gable: the panes glow, but their light is spent in the air long before the floor.
+[[window]]
+x = 9
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#ffd0a0"
+intensity = 0.8
+
+[[window]]
+x = 10
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#c0a8ff"
+intensity = 0.8
+
+[[window]]
+x = 11
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#a0d8ff"
+intensity = 0.8
+
+[[window]]
+x = 12
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#d8b0ff"
+intensity = 0.8
+
+[[window]]
+x = 13
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#b0ffc8"
+intensity = 0.8
+
+[[window]]
+x = 14
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#ffb0b0"
+intensity = 0.8
+
+[[window]]
+x = 15
+y = 6.5
+height = 1
+style = "none"
+drop = 2.5
+length = 0.1
+color = "#ffd0a0"
+intensity = 0.8
+
+[[window]]
+x = 11
+y = 4.5
+height = 1
+style = "none"
+drop = 4.5
+length = 0.1
+color = "#c0a8ff"
+intensity = 0.8
+
+[[window]]
+x = 12
+y = 4.5
+height = 1
+style = "none"
+drop = 4.5
+length = 0.1
+color = "#a0d8ff"
+intensity = 0.8
+
+[[window]]
+x = 13
+y = 4.5
+height = 1
+style = "none"
+drop = 4.5
+length = 0.1
+color = "#d8b0ff"
+intensity = 0.8
+
+[[light]]
+id = "candelabra 1"
+x = 9
+y = 17
+radius = 4
+color = "#ffd0a0"
+intensity = 0.95
+flicker = 0.15
+height = 1.2
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabra 2"
+x = 15
+y = 17
+radius = 4
+color = "#ffd0a0"
+intensity = 0.95
+flicker = 0.15
+height = 1.2
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabra 3"
+x = 7
+y = 26
+radius = 4
+color = "#ffd0a0"
+intensity = 0.95
+flicker = 0.15
+height = 1.2
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabra 4"
+x = 16
+y = 26
+radius = 4
+color = "#ffd0a0"
+intensity = 0.95
+flicker = 0.15
+height = 1.2
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[graphic]]
+name = "!Flame"
+index = 7
+radius = 1
+color = "#e0ecff"
+intensity = 0.4
+pulse = 0.25
+pulse_period = 120
+height = 1

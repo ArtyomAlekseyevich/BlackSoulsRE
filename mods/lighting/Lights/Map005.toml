@@ -1,0 +1,71 @@
+# Red Riding Hood's cottage, upper floor at dusk: evening light through two small bedroom windows in the outer north wall, a wall candelabra beside the hall mirror, a candle on the back room's desk.
+ambient = "#000000"
+darkness = 1
+glow = 0.3
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+
+[sky]
+color = "#ffb070"
+intensity = 0.8
+direction = 110
+
+# Small windows high in the bedroom's outside wall, beside the (closed, unlit) curtains.
+[[window]]
+id = "bedroom west"
+x = 5
+y = 2
+height = 1
+style = "square"
+drop = 2
+length = 5
+
+[[window]]
+id = "bedroom east"
+x = 9
+y = 2
+height = 1
+style = "square"
+drop = 2
+length = 5
+
+# Item sparkles (!Flame index 6 is drawn as a small glint in this game, not a torch).
+[[graphic]]
+name = "!Flame"
+index = 6
+radius = 1
+color = "#fff0c0"
+intensity = 0.4
+falloff = 1.5
+pulse = 0.3
+pulse_period = 90
+shadows = false
+
+[[light]]
+id = "hall sconce"
+x = 11
+y = 8
+radius = 5
+color = "#ffd9a0"
+intensity = 1.1
+falloff = 1.2
+flicker = 0.12
+height = 1.6
+offset = [0, -8]
+sprite = { name = "!Flame", index = 0, direction = 8 }
+
+[[light]]
+id = "desk candle"
+x = 7.5
+y = 18.4
+radius = 3.5
+color = "#ffd9a0"
+intensity = 0.9
+flicker = 0.12
+height = 0.8
+sprite = { name = "!Other3", index = 0, direction = 2 }

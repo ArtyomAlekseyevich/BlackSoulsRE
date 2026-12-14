@@ -1,0 +1,171 @@
+# Underground coral caverns beneath the sunken city: torches in iron sconces on the chamber walls, free-standing braziers in the coral hall and the long hall, glinting sparkles.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.55
+
+[sky]
+intensity = 0
+
+[[graphic]]
+name = "!Flame"
+index = 6
+radius = 1
+color = "#fff0c0"
+intensity = 0.4
+pulse = 0.3
+pulse_period = 90
+height = 0.3
+
+[[light]]
+id = "coral hall south-west"
+x = 31
+y = 45
+radius = 4.5
+color = "#ffa850"
+intensity = 0.9
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "coral hall south-east"
+x = 37
+y = 45
+radius = 4.5
+color = "#ffa850"
+intensity = 0.9
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "long hall mid"
+x = 34
+y = 60
+radius = 4.5
+color = "#ffa850"
+intensity = 0.9
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "gate west"
+x = 33
+y = 12
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "gate east"
+x = 35
+y = 12
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "pit west"
+x = 30
+y = 25
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "pit east"
+x = 39
+y = 25
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "coral hall west"
+x = 32
+y = 34
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "coral hall east"
+x = 36
+y = 34
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "long hall north"
+x = 35
+y = 53
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "south west"
+x = 33
+y = 68
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "south east"
+x = 35
+y = 68
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.1
+falloff = 1.3
+flicker = 0.3
+height = 1.3
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }

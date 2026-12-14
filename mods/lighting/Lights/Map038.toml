@@ -1,0 +1,23 @@
+# Behemoth Ranch, the boss's ground: a wrecked farm hamlet inside the palisade under a grey overcast sky; nothing burning.
+ambient = "#000000"
+darkness = 1
+glow = 0.25
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.5
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+
+[sky]
+color = "#c8d0dc"
+intensity = 0.75
+direction = 115
+outdoor = true
+shadows = true
+
+# Mist hanging over the map (it replaces the game's flat mist overlay), lit by the map's lights.
+[fog]
+density = 0.4
+

@@ -1,0 +1,25 @@
+# Watched River, boss: a forest river under a heavy overcast sky (the many-eyed boss fills the backdrop); grey daylight only.
+ambient = "#000000"
+darkness = 1
+glow = 0.3
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+exposure = 1.0
+saturation = 0.9
+
+[sky]
+color = "#b8c4d4"
+intensity = 0.75
+direction = 110
+outdoor = true
+shadows = true
+
+# Mist hanging over the map (it replaces the game's flat mist overlay), lit by the map's lights.
+[fog]
+density = 0.4
+

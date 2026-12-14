@@ -1,0 +1,47 @@
+# Mountain summit above a crimson sea (floor 6 boss): outdoors under the moon; a street lamp, a campfire and the red summoning circle.
+ambient = "#000000"
+darkness = 1
+glow = 0.4
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+
+[sky]
+color = "#8098d8"
+intensity = 0.35
+direction = 100
+outdoor = true
+shadows = true
+
+[[light]]
+id = "street lamp"
+x = 15
+y = 15.2
+radius = 4.5
+color = "#ffe2b8"
+intensity = 1.0
+flicker = 0.06
+height = 2.2
+
+[[light]]
+id = "summoning circle"
+x = 13.5
+y = 7.8
+radius = 4.5
+color = "#ff4030"
+intensity = 0.7
+falloff = 0.9
+pulse = 0.25
+pulse_period = 160
+height = 0.2
+shadows = false
+
+[[graphic]]
+name = "!Flame"
+index = 2
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 0.4

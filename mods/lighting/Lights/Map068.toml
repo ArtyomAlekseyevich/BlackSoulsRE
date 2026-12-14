@@ -1,0 +1,158 @@
+# Elixir cathedral (boss, blood-soaked nave): dusk light through the stained-glass windows in the chancel's outer walls; wall candelabras on the chancel step face, standing candelabras on the nave's back tables and between the statues of the entrance hall.
+ambient = "#000000"
+darkness = 1
+glow = 0.4
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.8
+bloom = 0.35
+
+[sky]
+color = "#ffb070"
+intensity = 0.8
+direction = 95
+
+[[window]]
+x = 25
+y = 13.6
+height = 1
+style = "none"
+drop = 0.4
+length = 6
+color = "#ffc090"
+
+[[window]]
+x = 26
+y = 13.6
+height = 1
+style = "none"
+drop = 0.4
+length = 6
+color = "#d0b0ff"
+
+[[window]]
+x = 30
+y = 13.6
+height = 1
+style = "none"
+drop = 0.4
+length = 6
+color = "#d0b0ff"
+
+[[window]]
+x = 31
+y = 13.6
+height = 1
+style = "none"
+drop = 0.4
+length = 6
+color = "#ffc090"
+
+[[window]]
+x = 22
+y = 16.6
+height = 1
+style = "none"
+drop = 0.4
+length = 2
+color = "#ffc090"
+
+[[window]]
+x = 34
+y = 16.6
+height = 1
+style = "none"
+drop = 0.4
+length = 2
+color = "#ffc090"
+
+[[light]]
+id = "candelabrum 1"
+x = 22
+y = 21
+radius = 5
+color = "#ffd9a0"
+intensity = 1.0
+flicker = 0.12
+height = 1.6
+offset = [0, -8]
+sprite = { name = "!Flame", index = 0, direction = 8 }
+
+[[light]]
+id = "candelabrum 2"
+x = 35
+y = 21
+radius = 5
+color = "#ffd9a0"
+intensity = 1.0
+flicker = 0.12
+height = 1.6
+offset = [0, -8]
+sprite = { name = "!Flame", index = 0, direction = 8 }
+
+[[light]]
+id = "candelabrum 3"
+x = 24.3
+y = 27.9
+radius = 4
+color = "#ffd9a0"
+intensity = 1.0
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabrum 4"
+x = 31.65
+y = 27.9
+radius = 4
+color = "#ffd9a0"
+intensity = 1.0
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabrum 5"
+x = 27
+y = 36
+radius = 2.5
+color = "#ffd9a0"
+intensity = 0.85
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabrum 6"
+x = 29
+y = 36
+radius = 2.5
+color = "#ffd9a0"
+intensity = 0.85
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabrum 7"
+x = 27
+y = 42
+radius = 2.5
+color = "#ffd9a0"
+intensity = 0.85
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "candelabrum 8"
+x = 29
+y = 42
+radius = 2.5
+color = "#ffd9a0"
+intensity = 0.85
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }

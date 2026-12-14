@@ -1,0 +1,9 @@
+[package]
+name = "rgx-bitmap"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
+fontdue = "0.9"
+ttf-parser = "0.25"

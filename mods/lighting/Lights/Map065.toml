@@ -1,0 +1,57 @@
+# Gothel's tower, floor 4 (dragon's treasury and living quarters): low dusk sun through windows in the outer walls, an oil lamp on the table.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.7
+bloom = 0.35
+
+[sky]
+color = "#ffb070"
+intensity = 0.95
+direction = 115
+
+[[window]]
+x = 11
+y = 4
+height = 2
+style = "arched"
+drop = 0
+length = 6
+
+[[window]]
+x = 15
+y = 4
+height = 2
+style = "arched"
+drop = 1
+length = 5
+
+[[window]]
+x = 4
+y = 12
+height = 2
+style = "arched"
+drop = 0
+length = 5
+
+[[window]]
+x = 6
+y = 12
+height = 2
+style = "arched"
+drop = 0
+length = 5
+
+[[light]]
+id = "table lamp"
+x = 15
+y = 16.7
+radius = 3.5
+color = "#ffd9a0"
+intensity = 1.0
+flicker = 0.12
+height = 0.9
+sprite = { name = "!Flame", index = 1, direction = 2 }

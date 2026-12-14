@@ -1,0 +1,238 @@
+# Sunken city Atlantica (sea floor among drowned buildings): dim blue-green light filtering down from the surface, the crystal clusters glow pale cyan.
+ambient = "#000000"
+darkness = 1
+glow = 0.5
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.6
+bloom = 0.4
+
+[sky]
+color = "#70a8c8"
+intensity = 0.55
+direction = 95
+outdoor = true
+shadows = true
+
+[[light]]
+id = "tall crystal 1"
+x = 81
+y = 103.5
+radius = 3.5
+color = "#a0e0ff"
+intensity = 0.9
+pulse = 0.2
+pulse_period = 160
+height = 1.0
+
+[[light]]
+id = "tall crystal 2"
+x = 87
+y = 106.5
+radius = 3.5
+color = "#a0e0ff"
+intensity = 0.9
+pulse = 0.2
+pulse_period = 160
+height = 1.0
+
+[[light]]
+id = "tall crystal 3"
+x = 83
+y = 107.5
+radius = 3.5
+color = "#a0e0ff"
+intensity = 0.9
+pulse = 0.2
+pulse_period = 160
+height = 1.0
+
+[[light]]
+id = "tall crystal 4"
+x = 91
+y = 108.5
+radius = 3.5
+color = "#a0e0ff"
+intensity = 0.9
+pulse = 0.2
+pulse_period = 160
+height = 1.0
+
+[[light]]
+id = "tall crystal 5"
+x = 86
+y = 112.5
+radius = 3.5
+color = "#a0e0ff"
+intensity = 0.9
+pulse = 0.2
+pulse_period = 160
+height = 1.0
+
+[[light]]
+id = "tall crystal 6"
+x = 94
+y = 113.5
+radius = 3.5
+color = "#a0e0ff"
+intensity = 0.9
+pulse = 0.2
+pulse_period = 160
+height = 1.0
+
+[[light]]
+id = "crystal 1"
+x = 50
+y = 97
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 2"
+x = 52
+y = 97
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 3"
+x = 57
+y = 99
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 4"
+x = 66
+y = 99
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 5"
+x = 68
+y = 102
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 6"
+x = 45
+y = 101
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 7"
+x = 48
+y = 101
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 8"
+x = 55
+y = 102
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 9"
+x = 39
+y = 122
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 10"
+x = 41
+y = 124
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 11"
+x = 97
+y = 31
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 12"
+x = 107
+y = 36
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false
+
+[[light]]
+id = "crystal 13"
+x = 105
+y = 88.5
+radius = 2
+color = "#a0e0ff"
+intensity = 0.7
+pulse = 0.2
+pulse_period = 180
+height = 0.4
+shadows = false

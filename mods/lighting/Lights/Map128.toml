@@ -1,0 +1,265 @@
+# C-route dream village 2 (rivers of fire with bones, lamp-post row, graves): outdoors at dusk; fire rivers, lamp posts, a campfire and glowing fire crystals.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 150
+outdoor = true
+shadows = true
+
+[[light]]
+id = "fire river 1"
+x = 2
+y = 1
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 2"
+x = 2
+y = 5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 3"
+x = 2
+y = 9
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 4"
+x = 9.5
+y = 1
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 5"
+x = 9.5
+y = 5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 6"
+x = 9.5
+y = 9
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 7"
+x = 5
+y = 11.5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire river 8"
+x = 8
+y = 12.5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "lamp post 1"
+x = 14
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "lamp post 2"
+x = 15
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "lamp post 3"
+x = 16
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "lamp post 4"
+x = 17
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "lamp post 5"
+x = 18
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "lamp post 6"
+x = 19
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "lamp post 7"
+x = 20
+y = 13.2
+radius = 2.2
+color = "#ffe2b8"
+intensity = 0.28
+flicker = 0.05
+height = 2.2
+
+[[light]]
+id = "campfire"
+x = 10
+y = 20
+radius = 4.5
+color = "#ff9a40"
+intensity = 0.95
+flicker = 0.3
+height = 0.4
+
+[[light]]
+id = "fire crystal 1"
+x = 15
+y = 10.5
+radius = 2.5
+color = "#ff7a40"
+intensity = 0.6
+flicker = 0.0
+height = 0.8
+pulse = 0.25
+pulse_period = 160
+
+[[light]]
+id = "fire crystal 2"
+x = 20
+y = 9.5
+radius = 2.5
+color = "#ff7a40"
+intensity = 0.6
+flicker = 0.0
+height = 0.8
+pulse = 0.25
+pulse_period = 160
+
+[[light]]
+id = "fire crystal 3"
+x = 5
+y = 22.5
+radius = 2.5
+color = "#ff7a40"
+intensity = 0.6
+flicker = 0.0
+height = 0.8
+pulse = 0.25
+pulse_period = 160
+
+[[light]]
+id = "fire crystal 4"
+x = 7
+y = 24
+radius = 2.5
+color = "#ff7a40"
+intensity = 0.6
+flicker = 0.0
+height = 0.8
+pulse = 0.25
+pulse_period = 160
+
+[[light]]
+id = "fire crystal 5"
+x = 26
+y = 16.5
+radius = 2.5
+color = "#ff7a40"
+intensity = 0.6
+flicker = 0.0
+height = 0.8
+pulse = 0.25
+pulse_period = 160
+
+[[light]]
+id = "fire crystal 6"
+x = 28
+y = 15.5
+radius = 2.5
+color = "#ff7a40"
+intensity = 0.6
+flicker = 0.0
+height = 0.8
+pulse = 0.25
+pulse_period = 160
+
+[[light]]
+id = "stained glass"
+x = 17
+y = 24.3
+radius = 2
+color = "#ffc0e0"
+intensity = 0.45
+flicker = 0.05
+height = 1.2

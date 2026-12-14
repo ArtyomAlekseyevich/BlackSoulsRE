@@ -1,0 +1,4 @@
+[package]
+name = "rgx-formats"
+version.workspace = true
+edition.workspace = true

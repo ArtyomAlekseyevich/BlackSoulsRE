@@ -1,0 +1,114 @@
+# C-route dream forest 1 (statue garden, scarecrows): outdoors at dusk; the burning flame-strewn paths glow.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 150
+outdoor = true
+shadows = true
+
+[[light]]
+id = "fire 1"
+x = 21.5
+y = 1
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 2"
+x = 21.5
+y = 5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 3"
+x = 21.5
+y = 9
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 4"
+x = 21.5
+y = 11.5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 5"
+x = 28.5
+y = 1
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 6"
+x = 28.5
+y = 4.5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 7"
+x = 28.5
+y = 8
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 8"
+x = 28
+y = 10.5
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false
+
+[[light]]
+id = "fire 9"
+x = 30.5
+y = 11
+radius = 3.2
+color = "#ff8a3a"
+intensity = 0.4
+flicker = 0.12
+height = 0.2
+shadows = false

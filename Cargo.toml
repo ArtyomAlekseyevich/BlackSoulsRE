@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/formats",
+    "crates/core",
+    "crates/tools",
+    "crates/bitmap",
+    "crates/tilemap",
+    "crates/audio",
+    "crates/gfx",
+    "crates/runtime",
+    "crates/player",
+    "crates/editor",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[profile.dev]
+opt-level = 1
+
+# Image decoding, fonts and audio are too slow unoptimised.
+[profile.dev.package."*"]
+opt-level = 3

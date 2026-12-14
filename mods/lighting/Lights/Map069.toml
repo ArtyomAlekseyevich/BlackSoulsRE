@@ -1,0 +1,16 @@
+# Skeleton labyrinth approach (outdoor forest below the cliffs, near Elixir): lit only by the low dusk sun.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.7
+bounce = 0.5
+bloom = 0.3
+
+[sky]
+color = "#ffb070"
+intensity = 0.55
+direction = 150
+outdoor = true
+shadows = true

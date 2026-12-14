@@ -1,0 +1,15 @@
+# Forest glade picnic (happy A-ending): outdoors in warm daylight; the sun lights everything.
+ambient = "#000000"
+darkness = 1
+glow = 0.25
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.4
+
+[sky]
+color = "#fff4e0"
+intensity = 1.0
+direction = 100
+outdoor = true
+shadows = true

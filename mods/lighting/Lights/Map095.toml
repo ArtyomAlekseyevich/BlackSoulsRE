@@ -1,0 +1,395 @@
+# Lost Empire statue halls (ruined palace, boss floor): cold moonlight through the high windows of the north halls (the only outside wall), blue spirit flames in the statue cells, the inner halls and around the dragon's dais, fire bowls at the entrance, red-eyed shades.
+ambient = "#000000"
+darkness = 1
+glow = 0.4
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+exposure = 1.0
+
+[sky]
+color = "#a8b8e8"
+intensity = 0.8
+direction = 100
+outdoor = false
+
+# Mist hanging over the map (it replaces the game's flat mist overlay), lit by the map's lights.
+[fog]
+density = 0.4
+
+[[window]]
+x = 9
+y = 4
+width = 2
+height = 2
+style = "arched"
+drop = 0
+length = 4
+
+[[window]]
+x = 15
+y = 4
+width = 2
+height = 2
+style = "arched"
+drop = 0
+length = 4
+
+[[window]]
+x = 21
+y = 4
+width = 2
+height = 2
+style = "arched"
+drop = 0
+length = 4
+
+[[window]]
+x = 37
+y = 4
+width = 2
+height = 2
+style = "arched"
+drop = 0
+length = 4
+
+[[window]]
+x = 44
+y = 4
+width = 2
+height = 2
+style = "arched"
+drop = 0
+length = 4
+
+[[window]]
+x = 50
+y = 4
+width = 2
+height = 2
+style = "arched"
+drop = 0
+length = 4
+
+[[light]]
+id = "cell spirit 1"
+x = 5
+y = 30
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "cell spirit 2"
+x = 11
+y = 30
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "cell spirit 3"
+x = 22
+y = 30
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "cell spirit 4"
+x = 40
+y = 29
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "cell spirit 5"
+x = 49
+y = 30
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "cell spirit 6"
+x = 56
+y = 30
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "gallery spirit 1"
+x = 16
+y = 12
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "gallery spirit 2"
+x = 44
+y = 12
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "dais spirit 1"
+x = 27
+y = 12
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "dais spirit 2"
+x = 33
+y = 12
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "dais spirit 3"
+x = 27
+y = 16
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "dais spirit 4"
+x = 33
+y = 16
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+# Spirit flames in the inner halls (their walls are partitions between rooms, so no windows there).
+[[light]]
+id = "west curtain room spirit"
+x = 9
+y = 13
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "east curtain room spirit"
+x = 52
+y = 13
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "middle hall spirit 1"
+x = 7
+y = 22
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "middle hall spirit 2"
+x = 20
+y = 22
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "middle hall spirit 3"
+x = 34
+y = 22
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "middle hall spirit 4"
+x = 40
+y = 22
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "middle hall spirit 5"
+x = 53
+y = 22
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "south hall spirit 1"
+x = 6
+y = 38
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "south hall spirit 2"
+x = 16
+y = 38
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "south hall spirit 3"
+x = 44
+y = 38
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "south hall spirit 4"
+x = 54
+y = 38
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.2
+height = 1
+sprite = { name = "!Flame", index = 5 }
+
+[[light]]
+id = "entrance bowl 1"
+x = 25
+y = 43
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "entrance bowl 2"
+x = 35
+y = 43
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "entrance bowl 3"
+x = 25
+y = 49
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+[[light]]
+id = "entrance bowl 4"
+x = 35
+y = 49
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 0.6
+sprite = { name = "!Flame", index = 0 }
+
+# Blue spirit flame already in the art.
+[[graphic]]
+name = "!Flame"
+index = 5
+radius = 3.5
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.25
+height = 1
+
+# Smouldering embers.
+[[graphic]]
+name = "!Flame"
+index = 2
+radius = 2
+color = "#ff7a30"
+intensity = 0.7
+flicker = 0.35
+height = 0.3
+

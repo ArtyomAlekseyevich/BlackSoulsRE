@@ -1,0 +1,28 @@
+# Backyard of Red Riding Hood's cabin: a small clearing ringed by dark woods at dusk, low sun only; a faint glint on the sparkle.
+ambient = "#000000"
+darkness = 1
+glow = 0.3
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+bloom = 0.3
+relief = 0.3
+contact = 0.35
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 150
+outdoor = true
+shadows = true
+
+[[graphic]]
+name = "!Flame"
+index = 7
+radius = 1.2
+color = "#fff0d0"
+intensity = 0.4
+pulse = 0.3
+pulse_period = 100
+height = 0.4

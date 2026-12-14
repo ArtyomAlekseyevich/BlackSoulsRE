@@ -1,0 +1,12 @@
+[package]
+name = "rgx-tools"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "rgx-extract"
+path = "src/main.rs"
+
+[dependencies]
+rgx-formats = { path = "../formats" }
+flate2 = "1"

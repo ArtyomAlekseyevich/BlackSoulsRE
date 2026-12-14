@@ -1,0 +1,199 @@
+# Snow White's ice palace (boss, indoor): frozen halls at night; moonlight through windows in the outer walls, braziers of cold blue fire, the magic mirror glowing violet.
+ambient = "#000000"
+darkness = 1
+glow = 0.4
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.7
+
+[sky]
+color = "#8098d8"
+intensity = 0.4
+direction = 100
+
+# The magic mirror on the throne wall.
+[[graphic]]
+name = "!$Shadow-Mirror-Parts1(Ace)"
+radius = 3
+color = "#9070ff"
+intensity = 0.8
+pulse = 0.25
+pulse_period = 140
+offset = [0, -32]
+height = 1.5
+
+[[window]]
+x = 5.0
+y = 21.65
+height = 1.5
+style = "arched"
+drop = 0.35
+length = 5
+intensity = 2.2
+
+[[window]]
+x = 41.0
+y = 21.65
+height = 1.5
+style = "arched"
+drop = 0.35
+length = 5
+intensity = 2.2
+
+[[window]]
+x = 8.5
+y = 33.65
+height = 1.5
+style = "arched"
+drop = 0.35
+length = 3
+intensity = 2.2
+
+[[window]]
+x = 11.5
+y = 33.65
+height = 1.5
+style = "arched"
+drop = 0.35
+length = 3
+intensity = 2.2
+
+[[window]]
+x = 34.5
+y = 33.65
+height = 1.5
+style = "arched"
+drop = 0.35
+length = 3
+intensity = 2.2
+
+[[window]]
+x = 37.5
+y = 33.65
+height = 1.5
+style = "arched"
+drop = 0.35
+length = 3
+intensity = 2.2
+
+[[light]]
+id = "throne brazier w"
+x = 20
+y = 7
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "throne brazier e"
+x = 26
+y = 7
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "dwarf hall brazier w"
+x = 19
+y = 17
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "dwarf hall brazier e"
+x = 27
+y = 17
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "cavern brazier w"
+x = 20
+y = 30
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "cavern brazier e"
+x = 26
+y = 30
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "lower cavern brazier"
+x = 23
+y = 40
+radius = 5
+color = "#78aaff"
+intensity = 1.0
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "middle hall brazier w"
+x = 19
+y = 10
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "middle hall brazier e"
+x = 27
+y = 10
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "corridor brazier w"
+x = 21
+y = 24
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }
+
+[[light]]
+id = "corridor brazier e"
+x = 25
+y = 24
+radius = 4
+color = "#78aaff"
+intensity = 0.9
+flicker = 0.25
+height = 0.6
+sprite = { name = "!Flame", index = 0, direction = 4 }

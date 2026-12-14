@@ -1,0 +1,46 @@
+# Old ruined town overrun by monsters: outdoors at dusk; a street lamp, a campfire and a glowing hexagram in the square.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.5
+bounce = 0.5
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 150
+outdoor = true
+shadows = true
+
+[[light]]
+id = "street lamp"
+x = 33
+y = 14.3
+radius = 4.5
+color = "#ffe2b8"
+intensity = 1.0
+flicker = 0.06
+height = 2.2
+
+[[light]]
+id = "hexagram"
+x = 28
+y = 27.3
+radius = 3.5
+color = "#78aaff"
+intensity = 0.8
+pulse = 0.25
+pulse_period = 150
+height = 0.1
+shadows = false
+
+[[graphic]]
+name = "!Flame"
+index = 2
+radius = 5
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.3
+height = 0.4

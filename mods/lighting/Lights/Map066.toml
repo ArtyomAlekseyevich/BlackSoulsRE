@@ -1,0 +1,49 @@
+# Gothel's tower, top floor (boss: Rapunzel's treasure hall, open to the sky): the backdrop shows a full moon, so moonlit night; two fire braziers on the floor, candelabra by the throne.
+ambient = "#000000"
+darkness = 1
+glow = 0.4
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.7
+bloom = 0.35
+
+[sky]
+color = "#8098d8"
+intensity = 0.35
+direction = 110
+outdoor = true
+shadows = true
+
+# The two fire braziers.
+[[graphic]]
+name = "!Other2"
+index = 7
+radius = 5
+color = "#ff9a40"
+intensity = 1.1
+flicker = 0.35
+height = 0.8
+
+# Candelabra flanking the throne.
+[[light]]
+id = "throne candles west"
+x = 11
+y = 18.2
+radius = 3
+color = "#ffd9a0"
+intensity = 0.7
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }
+
+[[light]]
+id = "throne candles east"
+x = 13
+y = 18.2
+radius = 3
+color = "#ffd9a0"
+intensity = 0.7
+flicker = 0.12
+height = 1.0
+sprite = { name = "!Flame", index = 1, direction = 6 }

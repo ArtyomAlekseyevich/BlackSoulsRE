@@ -1,0 +1,276 @@
+# Gothel's tower, floor 1 (indoor): crumbling sandstone hall with flooded floors; low dusk sun through the arched windows of the north wall, wall torches deeper inside.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.6
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 115
+
+[[window]]
+x = 9
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 11
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 16
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 19
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 22
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 28
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 39
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 41
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[window]]
+x = 46
+y = 3.65
+height = 1.65
+style = "arched"
+drop = 0.35
+length = 7
+intensity = 1.6
+
+[[light]]
+id = "torch 1"
+x = 10
+y = 14
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 2"
+x = 41
+y = 14
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 3"
+x = 12
+y = 21
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 4"
+x = 38
+y = 21
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 5"
+x = 18
+y = 29
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 6"
+x = 32
+y = 29
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 7"
+x = 17
+y = 34
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 8"
+x = 31
+y = 34
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 9"
+x = 22
+y = 9
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 10"
+x = 30
+y = 9
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 11"
+x = 45
+y = 24
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 12"
+x = 45
+y = 34
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 13"
+x = 23
+y = 36
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }
+
+[[light]]
+id = "torch 14"
+x = 27
+y = 36
+radius = 4.5
+color = "#ff9a48"
+intensity = 1.15
+falloff = 1.3
+flicker = 0.3
+height = 1.5
+offset = [0, -7]
+sprite = { name = "!WallTorch", index = 0, direction = 2 }

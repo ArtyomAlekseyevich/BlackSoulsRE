@@ -1,0 +1,33 @@
+# Outdoor: the Hellsa desert (pyramid, ruined town, oasis) under a low dusk sun; a camp fire at the ruined camp in the north-east.
+ambient = "#000000"
+darkness = 1
+glow = 0.3
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.5
+bloom = 0.3
+relief = 0.35
+contact = 0.35
+
+[sky]
+color = "#ffc8a0"
+intensity = 0.6
+direction = 145
+outdoor = true
+shadows = true
+
+# Mist hanging over the map (it replaces the game's flat mist overlay), lit by the map's lights.
+[fog]
+density = 0.15
+color = "#d8c098"
+
+# Camp fire (smouldering, later burning).
+[[graphic]]
+name = "!Flame"
+index = 2
+radius = 3.5
+color = "#ff9a40"
+intensity = 0.6
+flicker = 0.35
+height = 0.4

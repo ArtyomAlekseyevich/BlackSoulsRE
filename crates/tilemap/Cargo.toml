@@ -1,0 +1,6 @@
+[package]
+name = "rgx-tilemap"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

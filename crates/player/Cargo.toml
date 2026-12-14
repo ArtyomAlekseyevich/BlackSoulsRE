@@ -1,0 +1,17 @@
+[package]
+name = "rgx-player"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rgx-core = { path = "../core" }
+rgx-gfx = { path = "../gfx" }
+rgx-runtime = { path = "../runtime" }
+winit = "0.30"
+wgpu = "22"
+pollster = "0.3"
+gilrs = "0.11"
+toml_edit = "0.25"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

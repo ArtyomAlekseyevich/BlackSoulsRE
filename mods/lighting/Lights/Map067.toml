@@ -1,0 +1,196 @@
+# Graveyard town Elixir (outdoor, dusk): low red-orange sun, street lamps along the cathedral stair, lit windows in some houses, a campfire in the north-east clearing.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.7
+bounce = 0.5
+bloom = 0.3
+
+[sky]
+color = "#ffb070"
+intensity = 0.5
+direction = 150
+outdoor = true
+shadows = true
+
+# Campfire in the clearing (embers, then lit).
+[[graphic]]
+name = "!Flame"
+index = 2
+radius = 6
+color = "#ff9a40"
+intensity = 1.0
+flicker = 0.35
+height = 0.5
+
+[[light]]
+id = "stair lamp nw"
+x = 31
+y = 24.4
+radius = 4.5
+color = "#ffe2b8"
+intensity = 0.85
+flicker = 0.05
+height = 2.5
+
+[[light]]
+id = "stair lamp ne"
+x = 37
+y = 24.4
+radius = 4.5
+color = "#ffe2b8"
+intensity = 0.85
+flicker = 0.05
+height = 2.5
+
+[[light]]
+id = "stair lamp sw"
+x = 31
+y = 34.5
+radius = 4.5
+color = "#ffe2b8"
+intensity = 0.85
+flicker = 0.05
+height = 2.5
+
+[[light]]
+id = "stair lamp se"
+x = 37
+y = 34.5
+radius = 4.5
+color = "#ffe2b8"
+intensity = 0.85
+flicker = 0.05
+height = 2.5
+
+[[light]]
+id = "east lamp"
+x = 98
+y = 84.8
+radius = 4.5
+color = "#ffe2b8"
+intensity = 0.85
+flicker = 0.05
+height = 2.5
+
+[[light]]
+id = "lit window 1"
+x = 19
+y = 53.5
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 2"
+x = 21
+y = 53.5
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 3"
+x = 38
+y = 56.4
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 4"
+x = 7
+y = 64.5
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 5"
+x = 16
+y = 62.4
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 6"
+x = 12
+y = 72.4
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 7"
+x = 16
+y = 74.5
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 8"
+x = 20
+y = 74.5
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 9"
+x = 17
+y = 89.4
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 10"
+x = 26
+y = 92.4
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 11"
+x = 67
+y = 81.5
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2
+
+[[light]]
+id = "lit window 12"
+x = 93
+y = 82.4
+radius = 2.5
+color = "#ffb060"
+intensity = 0.8
+flicker = 0.08
+height = 1.2

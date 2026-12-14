@@ -1,0 +1,164 @@
+# Graveyard town of Elixir, house interiors (indoor): five ransacked wooden houses at dusk, lit by low red-orange sun through windows in their outer north walls (engine-drawn in the upper three, the game's own window art in the lower two) and an oil lamp left on the dining-room counter.
+ambient = "#000000"
+darkness = 1
+glow = 0.35
+shadows = true
+occluders = "walls"
+shadow_length = 0.6
+bounce = 0.85
+
+[sky]
+color = "#ffb070"
+intensity = 0.6
+direction = 100
+
+[[window]]
+id = "storeroom 1"
+x = 12
+y = 2
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "storeroom 2"
+x = 15
+y = 2
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "long house 1"
+x = 31
+y = 2
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "long house 2"
+x = 38
+y = 2
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "long house 3"
+x = 45
+y = 2
+height = 1
+style = "square"
+drop = 2
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "tool shed 1"
+x = 72
+y = 3
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "tool shed 2"
+x = 77
+y = 3
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "tool shed 3"
+x = 81
+y = 3
+height = 1
+style = "square"
+drop = 1
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "dining room 1"
+x = 9
+y = 29.5
+height = 1
+style = "none"
+drop = 1.5
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "dining room 2"
+x = 13
+y = 29.5
+height = 1
+style = "none"
+drop = 1.5
+length = 5
+intensity = 2.0
+
+[[window]]
+id = "hall 1"
+x = 33
+y = 28.5
+height = 1
+style = "none"
+drop = 1.5
+length = 6
+intensity = 2.0
+
+[[window]]
+id = "hall 2"
+x = 36
+y = 28.5
+height = 1
+style = "none"
+drop = 1.5
+length = 6
+intensity = 2.0
+
+[[window]]
+id = "hall 3"
+x = 43
+y = 28.5
+height = 1
+style = "none"
+drop = 1.5
+length = 6
+intensity = 2.0
+
+[[window]]
+id = "hall 4"
+x = 46
+y = 28.5
+height = 1
+style = "none"
+drop = 1.5
+length = 6
+intensity = 2.0
+
+[[light]]
+id = "dining table candle"
+x = 13
+y = 32.1
+radius = 3
+color = "#ffd9a0"
+intensity = 0.9
+flicker = 0.15
+height = 0.6
+sprite = { name = "!Other3", index = 0 }
