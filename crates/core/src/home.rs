@@ -112,12 +112,13 @@ mod tests {
     fn remembering_keeps_other_settings() {
         let home = scratch("keep");
         std::fs::write(home.join(SETTINGS_FILE), "# mine\nfullscreen = true\n\n[keys]\nC = \"KeyZ\"\n").unwrap();
-        remember_game(&home, Path::new("/games/bs")).unwrap();
-        remember_game(&home, Path::new("/games/bs2")).unwrap();
+        let (first, second) = (home.join("bs"), home.join("bs2"));
+        remember_game(&home, &first).unwrap();
+        remember_game(&home, &second).unwrap();
         let text = std::fs::read_to_string(home.join(SETTINGS_FILE)).unwrap();
         assert!(text.contains("# mine") && text.contains("fullscreen = true") && text.contains("C = \"KeyZ\""));
         assert_eq!(text.matches("game_dir").count(), 1);
-        assert_eq!(remembered_game(&home), Some(PathBuf::from("/games/bs2")));
+        assert_eq!(remembered_game(&home), Some(second));
         // game_dir must stay a top-level key, not land inside [keys].
         let doc = text.parse::<DocumentMut>().unwrap();
         assert!(doc["keys"].get("game_dir").is_none());
