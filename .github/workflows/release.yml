@@ -77,7 +77,14 @@ jobs:
             7z x -bso0 "dist/$name-windows-x86_64.zip" -osmoke
             dir="smoke/$name-windows-x86_64"
             # Nothing on PATH but Windows itself.
-            out=$(cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-run.exe ../game --frames 30 2>&1) || { code=$?; echo "$out"; echo "rgx-run exit code $code"; exit 1; }
+            out=$(cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-run.exe ../game --frames 30 2>&1) || {
+              code=$?; echo "$out"; echo "rgx-run exit code $code"
+              (cd "$dir" && ldd ./rgx-run.exe) || true
+              echo "-- with the full PATH:"; (cd "$dir" && ./rgx-run.exe ../game --frames 30) || echo "exit $?"
+              echo "-- through PowerShell:"
+              (cd "$dir" && powershell -NoProfile -Command '$p = Start-Process -FilePath .\rgx-run.exe -ArgumentList "..\game","--frames","30" -NoNewWindow -Wait -PassThru; "0x{0:X8}" -f $p.ExitCode') || true
+              exit 1
+            }
             (cd "$dir" && PATH="/c/Windows/System32:/c/Windows" ./rgx-player.exe --help > /dev/null)
           else
             tar -xzf "dist/$name-linux-x86_64.tar.gz" -C smoke
