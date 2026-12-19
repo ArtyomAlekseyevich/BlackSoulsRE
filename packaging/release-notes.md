@@ -1,3 +1,9 @@
+## What's new
+
+- **New battle screen:** a party HUD with portraits and HP / MP / AP bars that slide when hit (with a trail showing the damage), damage numbers, a new command menu, and targets picked right on the enemy, with the mouse too. Switch the `battle_ui` mod off for the game's own screen.
+- **Launcher:** `rgx-launcher` starts the game or the editor, shows which game folder it uses, and has a **Mods** panel to switch mods on and off.
+- **Fix:** in widescreen, the enemies' AP gauges no longer sit off to their left.
+
 ## Download
 
 | System | File |
@@ -10,8 +16,10 @@ Nothing else to install.
 ## How to play
 
 1. Unpack the download anywhere.
-2. Start **rgx-player** (`rgx-player.exe` on Windows).
+2. Start **rgx-launcher** (`rgx-launcher.exe` on Windows) and choose **Play** (or **Editor**).
 3. The first time, pick your Black Souls folder (the one with `Game.exe`). The choice is remembered.
+
+`rgx-player` and `rgx-editor` can still be started directly.
 
 You need your own copy of the game; no game files are included. Saves go in the `saves` folder beside the player, and the game's own saves are left alone.
 
