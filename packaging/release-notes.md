@@ -1,8 +1,6 @@
 ## What's new
 
-- **New battle screen:** a party HUD with portraits and HP / MP / AP bars that slide when hit (with a trail showing the damage), damage numbers, a new command menu, and targets picked right on the enemy, with the mouse too. Switch the `battle_ui` mod off for the game's own screen.
-- **Launcher:** `rgx-launcher` starts the game or the editor, shows which game folder it uses, and has a **Mods** panel to switch mods on and off.
-- **Fix:** in widescreen, the enemies' AP gauges no longer sit off to their left.
+- **Fix:** copies of the game without RPG Maker's stock files (title screens, sounds) no longer close as soon as they start ([#1](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues/1)). The engine now uses the **RPG Maker VX Ace RTP** for them: from its install folder, an `rtp` folder beside the player, or a folder you pick in the launcher. The launcher tells you when your copy needs it and links to the [download](https://www.rpgmakerweb.com/run-time-package).
 
 ## Download
 

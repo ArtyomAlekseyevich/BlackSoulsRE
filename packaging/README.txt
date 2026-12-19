@@ -21,6 +21,13 @@ rgx-player and rgx-editor can also be started directly. Instead of picking
 a folder, you can put the game in a folder named "game" next to them, or
 copy everything here into the game's own folder.
 
+If your copy of the game has no Audio and Graphics/Titles1 folders, it
+also needs the RPG Maker VX Ace RTP (the launcher says so), or it closes
+right at the title screen. Get it from
+https://www.rpgmakerweb.com/run-time-package and install it, or put its
+folder here as "rtp", or pick it with "Choose its folder..." in the
+launcher.
+
 Your saves go in the "saves" folder here; the game's original saves are
 left alone.
 
