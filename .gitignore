@@ -12,6 +12,7 @@
 /mods/*
 !/mods/lighting/
 !/mods/rebrand/
+!/mods/battle_ui/
 /disabled_mods
 
 # Local settings, logs and screenshots.

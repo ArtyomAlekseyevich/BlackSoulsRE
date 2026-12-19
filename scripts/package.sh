@@ -123,7 +123,7 @@ cp -r "$archdir/enc" "$stage/ruby/"
 
 # The mods made for this project, and how to get started.
 mkdir -p "$stage/mods"
-cp -r mods/lighting mods/rebrand "$stage/mods/"
+cp -r mods/lighting mods/rebrand mods/battle_ui "$stage/mods/"
 cp LICENSE "$stage/"
 cp packaging/README.txt "$stage/README.txt"
 

@@ -164,7 +164,11 @@ module RGX
         hook(:Sprite_Battler, :update_position) do
           def update_position
             super
-            self.x += RGX::Wide.extra / 2 if @battler && @battler.enemy? && RGX::Wide.active?
+            return unless @battler && @battler.enemy? && RGX::Wide.active?
+            self.x += RGX::Wide.extra / 2
+            # Gauges some battle scripts hang on the sprite (the ATB enemy
+            # AP gauge) were placed by `super` before the shift: place again.
+            @gauge_sprite.update_rect(x, y, z) if @gauge_sprite.respond_to?(:update_rect)
           end
         end
       end

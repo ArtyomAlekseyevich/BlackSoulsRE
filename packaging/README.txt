@@ -39,8 +39,9 @@ start, with an explanation beside every setting).
 Mods and the editor
 -------------------
 
-The "mods" folder holds the lighting and title-screen mods. Any folder you
-add there is loaded on top of the game, in name order.
+The "mods" folder holds the lighting, title-screen and battle-screen mods.
+Any folder you add there is loaded on top of the game, in name order. Move
+"battle_ui" out of it to get the game's own battle screen back.
 
 rgx-editor is the map and lighting editor. It finds the game the same way
 the player does. Press F1 in it for its keyboard shortcuts.

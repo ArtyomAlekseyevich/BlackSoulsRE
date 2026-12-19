@@ -255,6 +255,7 @@ fn run_inner(config: Config, host: Box<dyn Host>) -> Result<(), String> {
         ("testkit.rb", include_str!("prelude/testkit.rb")),
         ("mouse.rb", include_str!("prelude/mouse.rb")),
         ("title.rb", include_str!("prelude/title.rb")),
+        ("battle.rb", include_str!("prelude/battle.rb")),
         ("movement.rb", include_str!("prelude/movement.rb")),
     ] {
         ruby.eval::<Value>(source).map_err(|e| format!("engine prelude {name}: {e}"))?;

@@ -11,6 +11,7 @@ A new engine and map editor for **Black Souls** (and other RPG Maker VX Ace game
 
 - **Lighting:** every light comes from a source (torches, lamps, windows, the sky), with soft shadows, bloom and fog. About 150 maps are lit.
 - **Display:** widescreen, borderless fullscreen, sharp high-resolution text, and motion smoothing on high-refresh screens.
+- **Battle screen:** a new party HUD with portraits and animated bars, damage numbers, and enemy targeting on the field.
 - **Controls:** WASD, mouse (click to walk) and gamepads.
 - **Mods:** loose files in `mods/` load on top of the game.
 - **Editor:** maps, events, tilesets and lighting, with a live in-game preview.
@@ -56,7 +57,7 @@ Each folder in `mods/` is layered over the game in name order, using the game's 
 - `Lights/MapNNN.toml`: a map's lighting ([format](crates/core/src/lights.rs))
 - `Data/MapNNN.layers`: extra tile layers ([format](crates/formats/src/layers.rs))
 
-Included: `mods/lighting` (the map lighting) and `mods/rebrand` (the title screen).
+Included: `mods/lighting` (the map lighting), `mods/rebrand` (the title screen) and `mods/battle_ui` (the battle screen; remove it for the game's own).
 
 ## Building
 
