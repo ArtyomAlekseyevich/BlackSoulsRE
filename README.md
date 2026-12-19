@@ -117,6 +117,11 @@ Edits are saved into a mod (`mods/editor` by default), never into the game. Play
 
 Run the tests with `cargo test --workspace`.
 
+## Contributors
+
+- [ArtyomAlekseyevich](https://github.com/ArtyomAlekseyevich): creator and maintainer
+- Claude (Anthropic's AI model): co-developer of the engine, editor and tooling
+
 ## License
 
 The code in this repository is released under the [MIT License](LICENSE). The art in `mods/` was made for this project and is under the same license.
