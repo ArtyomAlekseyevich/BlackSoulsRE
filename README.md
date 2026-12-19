@@ -23,8 +23,10 @@ A new engine and map editor for **Black Souls** (and other RPG Maker VX Ace game
 Get the latest build for Windows or Linux from [Releases](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/releases/latest). There's nothing to install.
 
 1. Unpack it anywhere.
-2. Run `rgx-player`.
+2. Run `rgx-launcher` and choose **Play** or **Editor**.
 3. The first time, pick your Black Souls folder (the one with `Game.exe`).
+
+`rgx-player` and `rgx-editor` can also be started directly.
 
 Saves and settings stay next to the player. Your game folder is never changed.
 
@@ -48,16 +50,16 @@ Every setting, key bindings included, is in `rgx.toml`.
 
 ![Editor](docs/screenshots/editor.png)
 
-Run `rgx-editor`. It paints with the game's own renderer, so lighting shows exactly as in game. Edits are saved as a mod, never into the game. Press F1 for its shortcuts.
+Choose **Editor** in the launcher, or run `rgx-editor`. It paints with the game's own renderer, so lighting shows exactly as in game. Edits are saved as a mod, never into the game. Press F1 for its shortcuts.
 
 ## Mods
 
-Each folder in `mods/` is layered over the game in name order, using the game's folder layout (`Graphics/`, `Audio/`, `Data/`). Two extras:
+Each folder in `mods/` is layered over the game in name order, using the game's folder layout (`Graphics/`, `Audio/`, `Data/`). Switch mods on and off in the launcher's **Mods** panel (it writes `disabled_mods` in `rgx.toml`). Two extras:
 
 - `Lights/MapNNN.toml`: a map's lighting ([format](crates/core/src/lights.rs))
 - `Data/MapNNN.layers`: extra tile layers ([format](crates/formats/src/layers.rs))
 
-Included: `mods/lighting` (the map lighting), `mods/rebrand` (the title screen) and `mods/battle_ui` (the battle screen; remove it for the game's own).
+Included: `mods/lighting` (the map lighting), `mods/rebrand` (the title screen) and `mods/battle_ui` (the battle screen; switch it off for the game's own).
 
 ## Building
 
@@ -79,6 +81,7 @@ cargo test --workspace
 | `audio` | Sound |
 | `runtime` | RGSS3 runtime with embedded Ruby (`src/prelude/*.rb`) |
 | `player`, `editor` | The two apps |
+| `launcher` | `rgx-launcher`: starts either one |
 | `tools` | `rgx-extract` and art scripts |
 
 ## Contributors

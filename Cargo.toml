@@ -11,6 +11,7 @@ members = [
     "crates/runtime",
     "crates/player",
     "crates/editor",
+    "crates/launcher",
 ]
 
 [workspace.package]

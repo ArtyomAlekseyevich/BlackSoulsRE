@@ -3242,6 +3242,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rgx-launcher"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "image",
+ "rfd",
+ "rgx-core",
+]
+
+[[package]]
 name = "rgx-player"
 version = "0.1.0"
 dependencies = [

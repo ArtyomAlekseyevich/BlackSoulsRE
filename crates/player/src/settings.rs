@@ -19,6 +19,10 @@ pub const DEFAULT_FILE: &str = r#"# rgx player settings. Delete this file to get
 # Filled in when you pick the folder on first start.
 # game_dir = ""
 
+# Folders in mods/ that are switched off, by name, e.g. ["battle_ui"].
+# The launcher's Mods panel sets this.
+disabled_mods = []
+
 # Start in borderless fullscreen (F11 or Alt+Enter toggles it).
 fullscreen = false
 
@@ -154,6 +158,7 @@ pub fn parse_text_scale(value: &str) -> Option<TextScale> {
 
 const KNOWN: &[&str] = &[
     "game_dir",
+    "disabled_mods",
     "fullscreen",
     "scaling",
     "interpolation",

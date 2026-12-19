@@ -1,0 +1,11 @@
+[package]
+name = "rgx-launcher"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rgx-core = { path = "../core" }
+# The same versions as the editor's, so nothing new is downloaded.
+eframe = "0.29"
+image = { version = "0.25", default-features = false, features = ["png"] }
+rfd = "0.15"

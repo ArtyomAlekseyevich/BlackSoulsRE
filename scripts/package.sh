@@ -21,7 +21,7 @@ esac
 
 name="BlackSoulsRE-$version-$os-x86_64"
 stage="dist/$name"
-bins=(rgx-player rgx-editor rgx-run rgx-extract)
+bins=(rgx-launcher rgx-player rgx-editor rgx-run rgx-extract)
 
 if [ "$os" = linux ]; then
     # Look for libruby and friends in lib/ beside the binaries. DT_RPATH
@@ -126,6 +126,8 @@ mkdir -p "$stage/mods"
 cp -r mods/lighting mods/rebrand mods/battle_ui "$stage/mods/"
 cp LICENSE "$stage/"
 cp packaging/README.txt "$stage/README.txt"
+# For a desktop shortcut to rgx-launcher.
+cp packaging/rgx-launcher.png "$stage/"
 
 cd dist
 if [ "$os" = linux ]; then

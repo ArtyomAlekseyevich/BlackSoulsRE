@@ -1,5 +1,6 @@
 # Switches on the new battle screen (crates/runtime/src/prelude/battle.rb).
-# Move this mod out of mods/ to get the game's own battle screen back.
+# Switch this mod off in the launcher's Mods panel to get the game's own
+# battle screen back.
 
 # Numbers for damage, healing and misses over the battler that took them.
 damage_numbers = true

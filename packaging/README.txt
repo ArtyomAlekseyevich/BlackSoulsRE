@@ -10,12 +10,16 @@ Playing
 -------
 
 1. Unpack this folder anywhere.
-2. Start rgx-player (rgx-player.exe on Windows).
-3. The first time, it asks for your Black Souls folder: pick the one that
-   holds Game.exe. It remembers the choice in rgx.toml.
+2. Start rgx-launcher (rgx-launcher.exe on Windows) and choose Play, or
+   Editor for the map editor. Enter starts the highlighted one, P plays,
+   E edits.
+3. The first time, pick your Black Souls folder: the one that holds
+   Game.exe ("Choose folder..." at the bottom of the launcher, or the game
+   asks when it starts). It is remembered in rgx.toml.
 
-Alternatively, put the game in a folder named "game" next to rgx-player,
-or copy everything here into the game's own folder.
+rgx-player and rgx-editor can also be started directly. Instead of picking
+a folder, you can put the game in a folder named "game" next to them, or
+copy everything here into the game's own folder.
 
 Your saves go in the "saves" folder here; the game's original saves are
 left alone.
@@ -40,11 +44,13 @@ Mods and the editor
 -------------------
 
 The "mods" folder holds the lighting, title-screen and battle-screen mods.
-Any folder you add there is loaded on top of the game, in name order. Move
-"battle_ui" out of it to get the game's own battle screen back.
+Any folder you add there is loaded on top of the game, in name order.
+Switch mods on and off with "Mods" at the bottom of the launcher (or press
+M there); switch off "battle_ui" to get the game's own battle screen back.
 
-rgx-editor is the map and lighting editor. It finds the game the same way
-the player does. Press F1 in it for its keyboard shortcuts.
+rgx-editor is the map and lighting editor (Editor in the launcher). It
+finds the game the same way the player does. Press F1 in it for its
+keyboard shortcuts.
 
 
 Linux notes

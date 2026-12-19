@@ -307,7 +307,7 @@ impl State {
         if let Some(dir) = &self.game_dir {
             mount_game(&mut vfs, dir, &mut log);
         }
-        mount_mods(&mut vfs, &self.mods_dir, &mut log);
+        mount_mods(&mut vfs, &self.mods_dir, &self.mod_name, &mut log);
         self.vfs = vfs;
         self.files = self.vfs.entries();
         self.assets = cmdui::Assets::from_paths(self.files.iter().map(|(p, _)| p.as_str()));
@@ -701,24 +701,19 @@ impl State {
     /// Whether the game or another mod has the file at this relative path.
     fn provided_below(&self, rel: &str) -> bool {
         let in_game = self.game_dir.as_ref().is_some_and(|d| d.join(rel).is_file());
-        let in_mods = std::fs::read_dir(&self.mods_dir).into_iter().flatten().flatten().any(|e| {
-            e.file_name().to_string_lossy() != self.mod_name.as_str() && e.path().join(rel).is_file()
-        });
+        let in_mods = rgx_core::mods::active(&self.mods_dir)
+            .into_iter()
+            .any(|m| m.name != self.mod_name && m.dir.join(rel).is_file());
         in_game || in_mods
     }
 
     /// A mod loaded after the one saved to (so it wins) that has this file.
     fn provided_above(&self, rel: &str) -> Option<String> {
-        let mut names: Vec<String> = std::fs::read_dir(&self.mods_dir)
+        rgx_core::mods::active(&self.mods_dir)
             .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|e| e.path().is_dir() && e.path().join(rel).is_file())
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| n.as_str() > self.mod_name.as_str())
-            .collect();
-        names.sort();
-        names.pop()
+            .filter(|m| m.dir.join(rel).is_file() && m.name.as_str() > self.mod_name.as_str())
+            .map(|m| m.name)
+            .last()
     }
 
     fn save_current(&mut self) {
@@ -1040,14 +1035,19 @@ fn mount_game(vfs: &mut Vfs, dir: &Path, log: &mut Vec<String>) {
     }
 }
 
-fn mount_mods(vfs: &mut Vfs, mods: &Path, log: &mut Vec<String>) {
-    let Ok(rd) = std::fs::read_dir(mods) else { return };
-    let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
-    dirs.sort();
-    for dir in dirs {
-        let name = dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
-        log.push(format!("Mounted mod {name}"));
-        vfs.mount(Box::new(DirSource::new(format!("mod:{name}"), dir)));
+/// The mods the game loads, plus the one edits are saved to even when it is
+/// switched off (so what is edited is what is shown).
+fn mount_mods(vfs: &mut Vfs, mods: &Path, own: &str, log: &mut Vec<String>) {
+    for m in rgx_core::mods::list(mods) {
+        if m.enabled {
+            log.push(format!("Mounted mod {}", m.name));
+        } else if m.name == own {
+            log.push(format!("Mounted mod {} (switched off for the game; edits are saved to it)", m.name));
+        } else {
+            log.push(format!("Skipped mod {} (switched off)", m.name));
+            continue;
+        }
+        vfs.mount(Box::new(DirSource::new(format!("mod:{}", m.name), m.dir)));
     }
 }
 

@@ -80,6 +80,7 @@ jobs:
           echo "$out"
           grep -q "smoke ok" <<< "$out"
           ./rgx-player --help > /dev/null
+          ./rgx-launcher --help > /dev/null
 
       # The same from PowerShell, the way Explorer would start it: nothing
       # on PATH but Windows itself.
@@ -99,6 +100,8 @@ jobs:
           if ($out -notmatch "smoke ok") { throw "rgx-run did not print the smoke line" }
           & .\rgx-player.exe --help | Out-Null
           if ($LASTEXITCODE -ne 0) { throw ("rgx-player failed with exit code 0x{0:X8}" -f $LASTEXITCODE) }
+          & .\rgx-launcher.exe --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw ("rgx-launcher failed with exit code 0x{0:X8}" -f $LASTEXITCODE) }
 
       - uses: actions/upload-artifact@v4
         if: always()

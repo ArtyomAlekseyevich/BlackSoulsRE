@@ -117,13 +117,9 @@ pub fn mount(game_dir: &Path, mods_dir: &Path) -> Result<Vfs, String> {
         vfs.mount(Box::new(ArchiveSource::new("archive", archive)));
     }
     vfs.mount(Box::new(DirSource::new("game", game_dir)));
-    if let Ok(rd) = std::fs::read_dir(mods_dir) {
-        let mut dirs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
-        dirs.sort();
-        for dir in dirs {
-            let name = dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            vfs.mount(Box::new(DirSource::new(format!("mod:{name}"), dir)));
-        }
+    // Mods switched off in rgx.toml (`disabled_mods`) are left out.
+    for m in rgx_core::mods::active(mods_dir) {
+        vfs.mount(Box::new(DirSource::new(format!("mod:{}", m.name), m.dir)));
     }
     Ok(vfs)
 }
