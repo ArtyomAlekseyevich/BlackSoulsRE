@@ -75,6 +75,8 @@ pub trait Host: Send {
 
 pub struct Config {
     pub game_dir: PathBuf,
+    /// The RPG Maker VX Ace RTP, mounted under the game (`rgx_core::rtp`).
+    pub rtp_dir: Option<PathBuf>,
     /// Subfolders are mounted as mods, in name order.
     pub mods_dir: PathBuf,
     /// Becomes the working directory, so saves stay out of the game folder.
@@ -105,8 +107,12 @@ pub(crate) fn vfs() -> &'static Vfs {
     VFS.get().expect("file system is mounted before scripts run")
 }
 
-pub fn mount(game_dir: &Path, mods_dir: &Path) -> Result<Vfs, String> {
+pub fn mount(game_dir: &Path, rtp_dir: Option<&Path>, mods_dir: &Path) -> Result<Vfs, String> {
     let mut vfs = Vfs::new();
+    // Lowest: the stock files, for a game exported without them.
+    if let Some(rtp) = rtp_dir {
+        vfs.mount(Box::new(DirSource::new("rtp", rtp)));
+    }
     let rd = std::fs::read_dir(game_dir).map_err(|e| format!("{}: {e}", game_dir.display()))?;
     let archive = rd
         .flatten()
@@ -216,7 +222,7 @@ pub fn run(config: Config, host: Box<dyn Host>) -> Result<(), String> {
 }
 
 fn run_inner(config: Config, host: Box<dyn Host>) -> Result<(), String> {
-    let mounted = mount(&config.game_dir, &config.mods_dir)?;
+    let mounted = mount(&config.game_dir, config.rtp_dir.as_deref(), &config.mods_dir)?;
     let scripts = load_scripts(&mounted)?;
     VFS.set(mounted).map_err(|_| "the runtime can only be started once")?;
     *HOST.lock().unwrap() = Some(host);

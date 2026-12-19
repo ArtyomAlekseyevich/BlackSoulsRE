@@ -293,6 +293,7 @@ fn main() {
     };
     let config = Config {
         game_dir: cwd.join(game_dir),
+        rtp_dir: rgx_core::rtp::find(&cwd),
         mods_dir: cwd.join("mods"),
         save_dir: cwd.join("saves"),
         check_data,

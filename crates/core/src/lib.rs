@@ -4,6 +4,7 @@ pub mod home;
 pub mod keys;
 pub mod lights;
 pub mod mods;
+pub mod rtp;
 pub mod screen;
 pub mod time;
 pub mod vfs;

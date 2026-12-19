@@ -21,12 +21,18 @@
 //! (Up / Down, Enter or a click); switched-off mods are written to
 //! `rgx.toml` as `disabled_mods` (`rgx_core::mods`) and the game and the
 //! editor leave them out. `--mods` opens the panel at start. `--shot` saves a screenshot of the window and exits.
+//!
+//! When the game was exported without the RPG Maker VX Ace RTP's stock files
+//! and no RTP is found (`rgx_core::rtp`), a warning under the buttons links
+//! to the download and lets the player choose the RTP's folder, which is
+//! remembered as `rtp_dir`. Play then asks to be pressed twice, since the
+//! game would close on its first missing file.
 
 use eframe::egui::{
     self, Align2, Color32, ColorImage, FontData, FontDefinitions, FontFamily, FontId, Mesh, Pos2, Rect, Sense,
     Stroke, TextureHandle, TextureOptions, Vec2,
 };
-use rgx_core::home;
+use rgx_core::{home, rtp};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
@@ -43,6 +49,12 @@ const GOLD: Color32 = Color32::from_rgb(214, 178, 110);
 const BONE: Color32 = Color32::from_rgb(236, 228, 212);
 const DIM: Color32 = Color32::from_rgb(150, 140, 128);
 const INK: Color32 = Color32::from_rgb(9, 7, 11);
+const WARN: Color32 = Color32::from_rgb(240, 170, 100);
+
+/// Where the RTP is downloaded from.
+const RTP_URL: &str = "https://www.rpgmakerweb.com/run-time-package";
+/// How often, in frames, to look again for an RTP installed meanwhile.
+const RTP_RECHECK: u32 = 120;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Program {
@@ -112,6 +124,12 @@ struct Launcher {
     shot: Option<(PathBuf, u32, bool)>,
     /// The Mods panel, while it is open.
     mods: Option<ModsPanel>,
+    /// The game lacks the RTP's stock files and no RTP was found.
+    rtp_missing: bool,
+    /// Frames until `rtp_missing` is worked out again.
+    rtp_recheck: u32,
+    /// Play was pressed once despite the warning; the next press starts.
+    play_anyway: bool,
 }
 
 /// The list of mod folders with a switch for each.
@@ -185,7 +203,11 @@ impl Launcher {
             seed: 0x2545_f491,
             shot: shot.map(|p| (p, 0, false)),
             mods: None,
+            rtp_missing: false,
+            rtp_recheck: 0,
+            play_anyway: false,
         };
+        l.check_rtp();
         for _ in 0..36 {
             let mut e = l.new_ember();
             e.y = l.rand() * SIZE.y;
@@ -213,7 +235,23 @@ impl Launcher {
         }
     }
 
+    /// Works out again whether the game is missing the RTP.
+    fn check_rtp(&mut self) {
+        let missing = self.game.as_deref().is_some_and(rtp::needed) && rtp::find(&self.home).is_none();
+        if self.rtp_missing && !missing {
+            self.status = Some(("RTP found.".into(), false));
+            self.play_anyway = false;
+        }
+        self.rtp_missing = missing;
+        self.rtp_recheck = RTP_RECHECK;
+    }
+
     fn launch(&mut self, ctx: &egui::Context, program: Program) {
+        if program == Program::Game && self.rtp_missing && !self.play_anyway {
+            self.play_anyway = true;
+            self.status = Some(("The game will close at its first missing file. Press Play again to start anyway.".into(), true));
+            return;
+        }
         match start(program, &self.home) {
             Ok(()) => {
                 if self.keep_open {
@@ -244,6 +282,56 @@ impl Launcher {
                 self.game = Some(dir);
             }
             Err(e) => self.status = Some((format!("Could not save the game folder: {e}"), true)),
+        }
+        self.check_rtp();
+    }
+
+    fn choose_rtp(&mut self) {
+        let Some(dir) = rfd::FileDialog::new().set_title("Choose the RPG Maker VX Ace RTP's folder").pick_folder() else {
+            return;
+        };
+        if !rtp::is_rtp(&dir) {
+            self.status = Some(("That folder has no Graphics and Audio folders: pick the one holding both.".into(), true));
+            return;
+        }
+        match home::remember(&self.home, rtp::SETTING, &dir) {
+            Ok(()) => self.check_rtp(),
+            Err(e) => self.status = Some((format!("Could not save the RTP folder: {e}"), true)),
+        }
+    }
+
+    /// The warning under the buttons when the game needs the RTP, with links
+    /// to get it and to point at it.
+    fn rtp_warning(&mut self, ui: &mut egui::Ui, center: Pos2, show_text: bool) {
+        if show_text {
+            ui.painter().text(
+                center,
+                Align2::CENTER_CENTER,
+                "This copy of the game needs the RPG Maker VX Ace RTP, which was not found.",
+                FontId::proportional(13.0),
+                WARN,
+            );
+        }
+        let row = Rect::from_center_size(center + Vec2::new(0.0, 24.0), Vec2::new(420.0, 20.0));
+        let mut get = false;
+        let mut choose = false;
+        ui.scope_builder(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            // Centre the two links in the row.
+            let (a, b, sep) = ("Download the RTP", "Choose its folder…", "      ·      ");
+            let font = FontId::proportional(12.5);
+            let w = |s: &str| ui.fonts(|f| f.layout_no_wrap(s.into(), font.clone(), GOLD).size().x);
+            let total = w(a) + w(sep) + w(b);
+            ui.add_space(((row.width() - total) / 2.0).max(0.0));
+            get = link(ui, a).clicked();
+            ui.label(egui::RichText::new(sep).color(DIM).size(12.5));
+            choose = link(ui, b).clicked();
+        });
+        if get {
+            open_path(Path::new(RTP_URL));
+        }
+        if choose {
+            self.choose_rtp();
         }
     }
 
@@ -564,6 +652,10 @@ impl Launcher {
 impl eframe::App for Launcher {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let t = self.started.elapsed().as_secs_f32();
+        self.rtp_recheck = self.rtp_recheck.saturating_sub(1);
+        if self.rtp_recheck == 0 {
+            self.check_rtp();
+        }
         self.keys(ctx);
         egui::CentralPanel::default().frame(egui::Frame::none().fill(INK)).show(ctx, |ui| {
             let rect = ui.max_rect();
@@ -639,7 +731,12 @@ impl eframe::App for Launcher {
 
             // Messages go under the buttons, or at the foot of the Mods panel.
             let status_y = if self.mods.is_some() { foot.top() - 34.0 } else { top + bh + 30.0 };
+            let warn = self.rtp_missing && self.mods.is_none();
+            if warn {
+                self.rtp_warning(ui, Pos2::new(cx, status_y - 4.0), self.status.is_none());
+            }
             if let Some((text, error)) = &self.status {
+                let status_y = if warn { status_y - 4.0 } else { status_y };
                 let color = if *error { Color32::from_rgb(240, 130, 110) } else { Color32::from_rgb(170, 220, 160) };
                 painter.text(Pos2::new(cx, status_y), Align2::CENTER_CENTER, text, FontId::proportional(13.0), color);
             } else if self.mods.is_some() {
@@ -650,7 +747,7 @@ impl eframe::App for Launcher {
                     FontId::proportional(11.5),
                     DIM.gamma_multiply(0.75),
                 );
-            } else {
+            } else if !warn {
                 painter.text(
                     Pos2::new(cx, top + bh + 30.0),
                     Align2::CENTER_CENTER,

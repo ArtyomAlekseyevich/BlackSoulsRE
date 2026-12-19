@@ -199,6 +199,7 @@ impl LogicStart {
         let scale = text_scale(self.text_scale, window_height);
         let config = Config {
             game_dir: self.game_dir,
+            rtp_dir: rgx_core::rtp::find(&self.cwd),
             mods_dir: self.cwd.join("mods"),
             save_dir: self.cwd.join("saves"),
             check_data: false,

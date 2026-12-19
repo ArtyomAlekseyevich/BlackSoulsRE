@@ -304,6 +304,8 @@ impl State {
     fn mount(&mut self, verbose: bool) {
         let mut vfs = Vfs::new();
         let mut log = Vec::new();
+        let home = self.mods_dir.parent().unwrap_or(Path::new("."));
+        mount_rtp(&mut vfs, home, &mut log);
         if let Some(dir) = &self.game_dir {
             mount_game(&mut vfs, dir, &mut log);
         }
@@ -1009,6 +1011,17 @@ impl State {
         if select.is_some() {
             self.selected_event = select;
         }
+    }
+}
+
+/// The RPG Maker VX Ace RTP, under everything (`rgx_core::rtp`).
+fn mount_rtp(vfs: &mut Vfs, home: &Path, log: &mut Vec<String>) {
+    match rgx_core::rtp::find(home) {
+        Some(dir) => {
+            log.push(format!("Mounted RTP {}", dir.display()));
+            vfs.mount(Box::new(DirSource::new("rtp", dir)));
+        }
+        None => log.push("No RPG Maker VX Ace RTP found".into()),
     }
 }
 

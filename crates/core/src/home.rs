@@ -46,14 +46,26 @@ pub fn find_game(home: &Path) -> Option<PathBuf> {
 
 /// The `game_dir` written in `home`'s `rgx.toml`, if any.
 pub fn remembered_game(home: &Path) -> Option<PathBuf> {
-    let text = std::fs::read_to_string(home.join(SETTINGS_FILE)).ok()?;
-    let doc = text.parse::<DocumentMut>().ok()?;
-    let dir = doc.get("game_dir")?.as_str()?.trim();
-    (!dir.is_empty()).then(|| home.join(dir))
+    remembered(home, "game_dir")
 }
 
 /// Writes `game_dir` into `home`'s `rgx.toml`, keeping everything else in it.
 pub fn remember_game(home: &Path, game: &Path) -> Result<(), String> {
+    remember(home, "game_dir", game)
+}
+
+/// A folder written under the top-level `key` in `home`'s `rgx.toml`,
+/// relative to `home` unless it is absolute.
+pub fn remembered(home: &Path, key: &str) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(home.join(SETTINGS_FILE)).ok()?;
+    let doc = text.parse::<DocumentMut>().ok()?;
+    let dir = doc.get(key)?.as_str()?.trim();
+    (!dir.is_empty()).then(|| home.join(dir))
+}
+
+/// Writes `dir` under the top-level `key` in `home`'s `rgx.toml`, keeping
+/// everything else in it.
+pub fn remember(home: &Path, key: &str, dir: &Path) -> Result<(), String> {
     let path = home.join(SETTINGS_FILE);
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
@@ -61,14 +73,14 @@ pub fn remember_game(home: &Path, game: &Path) -> Result<(), String> {
         Err(e) => return Err(e.to_string()),
     };
     let mut doc = text.parse::<DocumentMut>().map_err(|_| format!("{SETTINGS_FILE} is not valid TOML"))?;
-    let value = toml_edit::value(game.to_string_lossy().as_ref());
-    match doc.get_mut("game_dir").and_then(Item::as_value_mut) {
+    let value = toml_edit::value(dir.to_string_lossy().as_ref());
+    match doc.get_mut(key).and_then(Item::as_value_mut) {
         Some(slot) => {
             let decor = slot.decor().clone();
             *slot = value.into_value().map_err(|_| "bad value".to_string())?;
             *slot.decor_mut() = decor;
         }
-        None => doc["game_dir"] = value,
+        None => doc[key] = value,
     }
     std::fs::write(&path, doc.to_string()).map_err(|e| e.to_string())
 }
