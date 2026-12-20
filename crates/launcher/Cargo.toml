@@ -9,3 +9,4 @@ rgx-core = { path = "../core" }
 eframe = "0.29"
 image = { version = "0.25", default-features = false, features = ["png"] }
 rfd = "0.15"
+flate2 = "1"

@@ -63,6 +63,13 @@ pub fn remembered(home: &Path, key: &str) -> Option<PathBuf> {
     (!dir.is_empty()).then(|| home.join(dir))
 }
 
+/// A true/false setting at the top level of `home`'s `rgx.toml`, if set.
+pub fn setting_bool(home: &Path, key: &str) -> Option<bool> {
+    let text = std::fs::read_to_string(home.join(SETTINGS_FILE)).ok()?;
+    let doc = text.parse::<DocumentMut>().ok()?;
+    doc.get(key)?.as_bool()
+}
+
 /// Writes `dir` under the top-level `key` in `home`'s `rgx.toml`, keeping
 /// everything else in it.
 pub fn remember(home: &Path, key: &str, dir: &Path) -> Result<(), String> {

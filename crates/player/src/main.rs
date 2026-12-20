@@ -37,7 +37,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use timing::{blend_alpha, blend_duration, next_deadline, wait_until, RateCounter};
 use winit::application::ApplicationHandler;
@@ -102,8 +102,8 @@ enum Msg {
     Frame(Frame),
     Snapshot(Frame, Sender<Vec<u8>>),
     Log(String),
-    /// The scripts have finished; false if they stopped with an error.
-    Finished(bool),
+    /// The scripts have finished; the error report if they stopped on one.
+    Finished(Option<String>),
 }
 
 /// The logic thread's side of the window.
@@ -157,13 +157,16 @@ impl Host for WindowHost {
     }
 }
 
-/// One crash-log entry.
-fn crash_entry(timestamp: &str, report: &str) -> String {
-    format!("[{timestamp}] script error:\n{}\n\n", report.trim_end())
+/// Where `rgx-crash.log` goes, set once the home folder is known.
+static CRASH_LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
+
+/// One crash-log entry; `kind` is "script error", "startup error"...
+fn crash_entry(timestamp: &str, kind: &str, report: &str) -> String {
+    format!("[{timestamp}] {kind}:\n{}\n\n", report.trim_end())
 }
 
-fn write_crash_log(path: &Path, report: &str) {
-    let entry = crash_entry(&timing::now_timestamp(), report);
+fn write_crash_log(path: &Path, kind: &str, report: &str) {
+    let entry = crash_entry(&timing::now_timestamp(), kind, report);
     let written = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -219,9 +222,9 @@ impl LogicStart {
             };
             if let Some(report) = &report {
                 eprintln!("script error:\n{report}");
-                write_crash_log(&crash_log, report);
+                write_crash_log(&crash_log, "script error", report);
             }
-            let _ = done.send(Msg::Finished(report.is_none()));
+            let _ = done.send(Msg::Finished(report));
         })?;
         Ok(())
     }
@@ -238,26 +241,41 @@ struct Gfx {
 
 impl Gfx {
     fn new(window: Arc<Window>, vsync: bool) -> Result<Self, Box<dyn Error>> {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::default());
+        let instance = rgx_gfx::render::instance();
         let surface = instance.create_surface(window.clone())?;
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             compatible_surface: Some(&surface),
             ..Default::default()
         }))
-        .ok_or("no compatible graphics adapter")?;
+        .ok_or("no graphics adapter can draw to this window")?;
         let (device, queue) =
-            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default(), None))?;
+            pollster::block_on(adapter.request_device(&rgx_gfx::render::device_descriptor(&adapter), None))
+                .map_err(|e| format!("{}: {e}", rgx_gfx::render::adapter_name(&adapter)))?;
         let size = window.inner_size();
         let mut config = surface
             .get_default_config(&adapter, size.width.max(1), size.height.max(1))
             .ok_or("surface is not supported by the adapter")?;
-        config.present_mode = choose_present_mode(vsync, &surface.get_capabilities(&adapter).present_modes);
-        let view_format = config.format.remove_srgb_suffix();
-        if view_format != config.format {
+        let caps = surface.get_capabilities(&adapter);
+        config.present_mode = choose_present_mode(vsync, &caps.present_modes);
+        let can_view = adapter.get_downlevel_capabilities().flags.contains(wgpu::DownlevelFlags::SURFACE_VIEW_FORMATS);
+        let (format, view_format) = surface_formats(config.format, &caps.formats, can_view);
+        config.format = format;
+        if view_format != format {
             config.view_formats.push(view_format);
         }
         surface.configure(&device, &config);
-        eprintln!("display: {} ({:?}), {:?}", adapter.get_info().name, adapter.get_info().backend, config.present_mode);
+        let info = adapter.get_info();
+        let limits = adapter.limits();
+        eprintln!("display: {}, {:?}", rgx_gfx::render::adapter_name(&adapter), config.present_mode);
+        eprintln!(
+            "gpu: {:?}, driver {} {}, max texture {}, compute {}, surface {:?}",
+            info.device_type,
+            info.driver,
+            info.driver_info,
+            limits.max_texture_dimension_2d,
+            if limits.max_compute_workgroups_per_dimension > 0 { "yes" } else { "no" },
+            config.format
+        );
         Ok(Gfx { surface, config, view_format, renderer: Renderer::new(device, queue) })
     }
 
@@ -267,6 +285,26 @@ impl Gfx {
             self.config.height = height;
             self.surface.configure(self.renderer.device(), &self.config);
         }
+    }
+}
+
+/// The surface's format and the one it is drawn through. Colours must reach
+/// the screen exactly as the game blended them, with no gamma conversion,
+/// so an sRGB surface is drawn through its plain twin when the adapter can
+/// view it that way, and otherwise a plain format is used outright.
+fn surface_formats(
+    preferred: wgpu::TextureFormat,
+    supported: &[wgpu::TextureFormat],
+    can_view: bool,
+) -> (wgpu::TextureFormat, wgpu::TextureFormat) {
+    let plain = preferred.remove_srgb_suffix();
+    if plain == preferred || can_view {
+        return (preferred, plain);
+    }
+    match supported.iter().copied().find(|f| !f.is_srgb()) {
+        Some(f) => (f, f),
+        // Only sRGB on offer: colours come out a little light, but it runs.
+        None => (preferred, preferred),
     }
 }
 
@@ -308,9 +346,22 @@ struct App {
     display_rate: RateCounter,
     logic_rate: RateCounter,
     exit_code: i32,
+    /// Why starting failed, shown in a box after the event loop ends.
+    fatal: Option<String>,
 }
 
 impl App {
+    /// Gives up starting: writes the crash log and keeps `text` to show once
+    /// the window is gone.
+    fn fail(&mut self, text: &str) {
+        eprintln!("{text}");
+        if let Some(path) = CRASH_LOG_PATH.get() {
+            write_crash_log(path, "startup error", text);
+        }
+        self.exit_code = 1;
+        self.fatal = Some(text.to_string());
+    }
+
     fn toggle_fullscreen(&mut self) {
         if let Some(w) = &self.window {
             let next = match w.fullscreen() {
@@ -500,7 +551,15 @@ impl App {
                     let _ = reply.send(pixels);
                 }
                 Ok(Msg::Log(line)) => eprintln!("{line}"),
-                Ok(Msg::Finished(ok)) => return Drained::Finished(if ok { 0 } else { 1 }),
+                Ok(Msg::Finished(None)) => return Drained::Finished(0),
+                Ok(Msg::Finished(Some(report))) => {
+                    // Already in the crash log; say so instead of just closing.
+                    let first = report.lines().find(|l| !l.trim().is_empty()).unwrap_or("unknown error").trim();
+                    self.fatal = Some(format!(
+                        "The game stopped with an error:\n\n{first}\n\nThe details are in {CRASH_LOG} beside the player. To send them in, use Report a problem in the launcher."
+                    ));
+                    return Drained::Finished(1);
+                }
                 Err(mpsc::TryRecvError::Empty) => return Drained::Running,
                 // Only before the scripts start, when nothing holds a sender.
                 Err(mpsc::TryRecvError::Disconnected) => return Drained::Finished(self.exit_code),
@@ -601,16 +660,16 @@ impl ApplicationHandler for App {
         let window = match event_loop.create_window(attrs) {
             Ok(w) => Arc::new(w),
             Err(e) => {
-                eprintln!("could not create a window: {e}");
-                self.exit_code = 1;
+                self.fail(&format!("Could not create the game window: {e}"));
                 return event_loop.exit();
             }
         };
         match Gfx::new(window.clone(), self.settings.vsync) {
             Ok(g) => self.gfx = Some(g),
             Err(e) => {
-                eprintln!("could not start the renderer: {e}");
-                self.exit_code = 1;
+                self.fail(&format!(
+                    "Could not start the renderer: {e}\n\nUpdating the graphics driver may help. To try another graphics API, set the environment variable WGPU_BACKEND to dx12, vulkan or gl.\n\nTo send this in, use Report a problem in the launcher."
+                ));
                 return event_loop.exit();
             }
         }
@@ -773,6 +832,29 @@ fn game_title(game_dir: &Path) -> String {
         .unwrap_or_else(|| "rgx player".to_string())
 }
 
+/// What a bug report needs to know about where things are and how the player
+/// is set up.
+fn log_setup(home: &Path, game_dir: &Path, settings: &Settings) {
+    let version = std::fs::read_to_string(game_dir.join("ver.txt")).unwrap_or_default();
+    let version = version.lines().next().unwrap_or("").trim();
+    eprintln!("game: {} ({}){}", game_dir.display(), game_title(game_dir), if version.is_empty() { String::new() } else { format!(", version {version}") });
+    let archive = game_dir.join("Game.rgss3a").is_file();
+    eprintln!("game files: archive {}, needs RTP {}", if archive { "yes" } else { "no" }, if rgx_core::rtp::needed(game_dir) { "yes" } else { "no" });
+    match rgx_core::rtp::find(home) {
+        Some(dir) => eprintln!("rtp: {}", dir.display()),
+        None => eprintln!("rtp: not found"),
+    }
+    let mods: Vec<String> = rgx_core::mods::list(&home.join("mods"))
+        .into_iter()
+        .map(|m| if m.enabled { m.name } else { format!("{} (off)", m.name) })
+        .collect();
+    eprintln!("mods: {}", if mods.is_empty() { "none".to_string() } else { mods.join(", ") });
+    eprintln!(
+        "settings: fullscreen {}, scaling {:?}, vsync {}, widescreen {}, text scale {:?}, interpolation {}, mute {}",
+        settings.fullscreen, settings.scaling, settings.vsync, settings.widescreen, settings.text_scale, settings.interpolation, settings.mute
+    );
+}
+
 /// Shown on the console and, for a player started without one, in a box.
 fn tell_user(text: &str) {
     eprintln!("{text}");
@@ -827,6 +909,7 @@ fn run() -> i32 {
     };
     // Settings, mods and saves live here; see `rgx_core::home`.
     let cwd = home::dir();
+    let _ = CRASH_LOG_PATH.set(cwd.join(CRASH_LOG));
     let settings_path = cwd.join(settings::FILE_NAME);
     if cli.help {
         let loaded = settings::load_or_create(&settings_path, false);
@@ -834,6 +917,9 @@ fn run() -> i32 {
         println!("{}\n\n{}", cli::USAGE, bindings_text(&keys));
         return 0;
     }
+    // Everything printed from here on also goes to rgx-player.log.
+    rgx_core::sessionlog::start(&cwd, "rgx-player");
+    eprintln!("home: {}", cwd.display());
 
     let loaded = settings::load_or_create(&settings_path, true);
     for w in &loaded.warnings {
@@ -856,6 +942,7 @@ fn run() -> i32 {
         tell_user(&format!("Game folder not found: {}", game_dir.display()));
         return 1;
     }
+    log_setup(&cwd, &game_dir, &settings);
     install_signal_handlers();
 
     let shared = Arc::new(Shared::new(settings.mouse));
@@ -907,6 +994,7 @@ fn run() -> i32 {
         display_rate: RateCounter::new(now, half_second),
         logic_rate: RateCounter::new(now, half_second),
         exit_code: 0,
+        fatal: None,
     };
     if let Err(e) = event_loop.run_app(&mut app) {
         eprintln!("window error: {e}");
@@ -929,12 +1017,38 @@ fn run() -> i32 {
     // Graphics before the window, for the same reason as the field order.
     app.gfx = None;
     app.window = None;
+    if let Some(text) = &app.fatal {
+        tell_user(text);
+    }
     app.exit_code
 }
 
 fn main() {
     rgx_runtime::use_bundled_ruby();
-    let code = run();
+    // A panic on this thread (the window and renderer) goes in the crash log
+    // too; the logic thread logs its own.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        if std::thread::current().name() == Some("main") {
+            if let Some(path) = CRASH_LOG_PATH.get() {
+                write_crash_log(path, "engine panic", &format!("{info}\n{}", std::backtrace::Backtrace::force_capture()));
+            }
+        }
+        default_hook(info);
+    }));
+    let code = match std::panic::catch_unwind(run) {
+        Ok(code) => code,
+        Err(payload) => {
+            rgx_core::sessionlog::finish();
+            tell_user(&format!(
+                "Black Souls RE stopped: {}\n\nThe details are in {CRASH_LOG}. To send them in, use Report a problem in the launcher.",
+                panic_text(payload.as_ref())
+            ));
+            101
+        }
+    };
+    eprintln!("player exiting with code {code}");
+    rgx_core::sessionlog::finish();
     // The logic thread may be mid-frame; leaving now is the clean way out.
     std::process::exit(code);
 }
@@ -976,8 +1090,19 @@ mod tests {
     }
 
     #[test]
+    fn surface_formats_avoid_gamma_conversion() {
+        use wgpu::TextureFormat::{Bgra8Unorm, Bgra8UnormSrgb, Rgba8Unorm, Rgba8UnormSrgb};
+        // Viewing an sRGB surface as plain works on most adapters.
+        assert_eq!(surface_formats(Bgra8UnormSrgb, &[Bgra8UnormSrgb, Bgra8Unorm], true), (Bgra8UnormSrgb, Bgra8Unorm));
+        // Without that, a plain format is used outright.
+        assert_eq!(surface_formats(Rgba8UnormSrgb, &[Rgba8UnormSrgb, Rgba8Unorm], false), (Rgba8Unorm, Rgba8Unorm));
+        assert_eq!(surface_formats(Bgra8Unorm, &[Bgra8Unorm], false), (Bgra8Unorm, Bgra8Unorm));
+        assert_eq!(surface_formats(Rgba8UnormSrgb, &[Rgba8UnormSrgb], false), (Rgba8UnormSrgb, Rgba8UnormSrgb));
+    }
+
+    #[test]
     fn crash_entries() {
-        let e = crash_entry("2026-01-02 03:04:05 UTC", "NoMethodError\n  at Scene_Map\n");
+        let e = crash_entry("2026-01-02 03:04:05 UTC", "script error", "NoMethodError\n  at Scene_Map\n");
         assert_eq!(e, "[2026-01-02 03:04:05 UTC] script error:\nNoMethodError\n  at Scene_Map\n\n");
     }
 
@@ -987,8 +1112,8 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(CRASH_LOG);
         let _ = std::fs::remove_file(&path);
-        write_crash_log(&path, "first");
-        write_crash_log(&path, "second");
+        write_crash_log(&path, "script error", "first");
+        write_crash_log(&path, "script error", "second");
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.contains("first") && text.contains("second"));
         assert_eq!(text.matches("script error").count(), 2);

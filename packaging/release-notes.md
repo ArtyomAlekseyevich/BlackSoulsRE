@@ -1,6 +1,12 @@
 ## What's new
 
-- **Fix:** copies of the game without RPG Maker's stock files (title screens, sounds) no longer close as soon as they start ([#1](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues/1)). The engine now uses the **RPG Maker VX Ace RTP** for them: from its install folder, an `rtp` folder beside the player, or a folder you pick in the launcher. The launcher tells you when your copy needs it and links to the [download](https://www.rpgmakerweb.com/run-time-package).
+- **Fix:** the game no longer closes without a word on graphics cards that lack compute support, such as older cards and drivers or OpenGL-only setups ([#2](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues/2)). Their lighting preview in the editor works now too.
+- **Errors are shown:** when the game or the renderer stops with an error, a message says what happened instead of the window just closing.
+- **Logs:** every run writes `rgx-player.log` with your graphics card, settings and everything the game printed, kept beside the player.
+- **Report a problem:** a new link at the bottom of the launcher packs the logs and settings into one zip and opens a new issue page to drag it into.
+- **Updates:** the launcher tells you when a new version is out and can install it with one click (**Update now**). Your settings and saves are kept. Turn the check off with `check_updates = false` in `rgx.toml`.
+
+This is the last version you need to download by hand.
 
 ## Download
 

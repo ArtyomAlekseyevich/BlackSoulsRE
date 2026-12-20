@@ -3188,14 +3188,14 @@ dependencies = [
 
 [[package]]
 name = "rgx-audio"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "rodio",
 ]
 
 [[package]]
 name = "rgx-bitmap"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fontdue",
  "image",
@@ -3204,15 +3204,17 @@ dependencies = [
 
 [[package]]
 name = "rgx-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
+ "libc",
  "rgx-formats",
  "toml_edit",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
 name = "rgx-editor"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "bytemuck",
  "eframe",
@@ -3228,11 +3230,11 @@ dependencies = [
 
 [[package]]
 name = "rgx-formats"
-version = "0.2.1"
+version = "0.2.2"
 
 [[package]]
 name = "rgx-gfx"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "bytemuck",
  "png",
@@ -3243,9 +3245,10 @@ dependencies = [
 
 [[package]]
 name = "rgx-launcher"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "eframe",
+ "flate2",
  "image",
  "rfd",
  "rgx-core",
@@ -3253,7 +3256,7 @@ dependencies = [
 
 [[package]]
 name = "rgx-player"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "gilrs",
  "libc",
@@ -3269,7 +3272,7 @@ dependencies = [
 
 [[package]]
 name = "rgx-runtime"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "flate2",
  "image",
@@ -3283,11 +3286,11 @@ dependencies = [
 
 [[package]]
 name = "rgx-tilemap"
-version = "0.2.1"
+version = "0.2.2"
 
 [[package]]
 name = "rgx-tools"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "flate2",
  "rgx-formats",

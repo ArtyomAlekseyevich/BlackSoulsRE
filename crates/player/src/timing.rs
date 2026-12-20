@@ -1,7 +1,7 @@
 //! Clock arithmetic: logic-tick deadlines, the interpolation blend, frame
 //! rate counting and timestamps. Kept free of the window so it can be tested.
 
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 /// Further behind than this, the logic thread stops trying to catch up.
 pub const MAX_BEHIND: Duration = Duration::from_millis(250);
@@ -97,32 +97,9 @@ impl RateCounter {
     }
 }
 
-/// `YYYY-MM-DD HH:MM:SS UTC` for a Unix time in seconds.
-pub fn utc_timestamp(unix_secs: u64) -> String {
-    let days = (unix_secs / 86_400) as i64;
-    let rem = unix_secs % 86_400;
-    // Civil date from days since 1970-01-01 (proleptic Gregorian).
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z.rem_euclid(146_097);
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let day = doy - (153 * mp + 2) / 5 + 1;
-    let month = if mp < 10 { mp + 3 } else { mp - 9 };
-    let year = yoe + era * 400 + i64::from(month <= 2);
-    format!(
-        "{year:04}-{month:02}-{day:02} {:02}:{:02}:{:02} UTC",
-        rem / 3600,
-        rem / 60 % 60,
-        rem % 60
-    )
-}
-
-pub fn now_timestamp() -> String {
-    let secs = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    utc_timestamp(secs)
-}
+pub use rgx_core::time::now_timestamp;
+#[cfg(test)]
+use rgx_core::time::utc_timestamp;
 
 #[cfg(test)]
 mod tests {

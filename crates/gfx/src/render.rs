@@ -95,13 +95,39 @@ fn leafiness(w: u32, h: u32, scale: u32, pixels: &[u8]) -> Option<(u32, Vec<u8>)
     Some((cols, out))
 }
 
+/// The graphics instance, on the backends named in `WGPU_BACKEND` (such as
+/// `dx12`, `vulkan` or `gl`) when it is set, else on all of them.
+pub fn instance() -> wgpu::Instance {
+    let backends = wgpu::util::backend_bits_from_env().unwrap_or(wgpu::Backends::all());
+    wgpu::Instance::new(wgpu::InstanceDescriptor { backends, ..Default::default() })
+}
+
+/// A device asking for no more than `adapter` offers. The renderer needs no
+/// compute or storage buffers, so it runs on adapters without them (older
+/// GPUs and drivers, OpenGL-only ones), where wgpu's default limits would
+/// refuse to start.
+pub fn device_descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
+    wgpu::DeviceDescriptor {
+        label: Some("rgx"),
+        required_features: wgpu::Features::empty(),
+        required_limits: adapter.limits(),
+        memory_hints: wgpu::MemoryHints::default(),
+    }
+}
+
+/// Names the adapter for messages: "AMD Radeon ... (Vulkan)".
+pub fn adapter_name(adapter: &wgpu::Adapter) -> String {
+    let info = adapter.get_info();
+    format!("{} ({:?})", info.name, info.backend)
+}
+
 /// Opens a GPU device with no window, for tests and screenshots.
 pub fn headless_gpu() -> Result<(wgpu::Device, wgpu::Queue), String> {
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::default());
+    let instance = instance();
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default()))
         .ok_or("no graphics adapter")?;
-    pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default(), None))
-        .map_err(|e| e.to_string())
+    pollster::block_on(adapter.request_device(&device_descriptor(&adapter), None))
+        .map_err(|e| format!("{}: {e}", adapter_name(&adapter)))
 }
 
 fn blend_state(blend: Blend) -> wgpu::BlendState {

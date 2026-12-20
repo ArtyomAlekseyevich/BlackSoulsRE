@@ -19,6 +19,13 @@ pub const DEFAULT_FILE: &str = r#"# rgx player settings. Delete this file to get
 # Filled in when you pick the folder on first start.
 # game_dir = ""
 
+# The RPG Maker VX Ace RTP's folder, for a game that needs its stock files.
+# Found by itself when installed; the launcher sets this when you pick one.
+# rtp_dir = ""
+
+# Whether the launcher looks for a newer version when it starts.
+check_updates = true
+
 # Folders in mods/ that are switched off, by name, e.g. ["battle_ui"].
 # The launcher's Mods panel sets this.
 disabled_mods = []
@@ -158,6 +165,8 @@ pub fn parse_text_scale(value: &str) -> Option<TextScale> {
 
 const KNOWN: &[&str] = &[
     "game_dir",
+    "rtp_dir",
+    "check_updates",
     "disabled_mods",
     "fullscreen",
     "scaling",

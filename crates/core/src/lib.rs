@@ -6,6 +6,7 @@ pub mod lights;
 pub mod mods;
 pub mod rtp;
 pub mod screen;
+pub mod sessionlog;
 pub mod time;
 pub mod vfs;
 pub mod windowart;

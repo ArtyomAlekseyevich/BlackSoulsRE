@@ -28,6 +28,8 @@ Get the latest build for Windows or Linux from [Releases](https://github.com/Art
 
 `rgx-player` and `rgx-editor` can also be started directly.
 
+The launcher tells you when there's a new version and can install it for you (**Update now**). If something goes wrong, **Report a problem** at the bottom of the launcher packs the logs into a zip and opens a new issue to drag it into.
+
 If your copy of the game has no `Audio` and `Graphics/Titles1` folders, it also needs the [RPG Maker VX Ace RTP](https://www.rpgmakerweb.com/run-time-package) (otherwise it closes right at the title screen). The launcher tells you when it does. The RTP is found where its Windows installer puts it, or in Wine's default prefix on Linux. You can also copy its folder in beside the player as `rtp/`, or pick it from the launcher (saved as `rtp_dir` in `rgx.toml`).
 
 Saves and settings stay next to the player. Your game folder is never changed.

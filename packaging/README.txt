@@ -71,8 +71,29 @@ why.
 Problems
 --------
 
-If the game stops with an error, rgx-crash.log next to the player says
-what happened. Please include it when reporting a bug:
-https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues
+If the game stops with an error, it says so in a box, and rgx-crash.log
+next to the player has the details. Every run also writes rgx-player.log
+(the run before is kept as rgx-player.old.log), with your graphics card,
+settings and everything the game printed.
+
+To report a bug, click "Report a problem" at the bottom of the launcher.
+It saves the logs and settings into one rgx-report-....zip here and opens
+a new issue page: describe what happened and drag the zip in. Or open an
+issue yourself: https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues
+
+If the game will not start on your graphics card, updating its driver may
+help. To try another graphics API, set the environment variable
+WGPU_BACKEND to dx12, vulkan or gl before starting it.
+
+
+Updates
+-------
+
+The launcher checks for a new version when it starts and offers to
+install it ("Update now", or U). Your settings, saves and the editor's
+mod are kept; the bundled mods (lighting, rebrand, battle_ui) are
+replaced, so keep your own changes in a mod of your own.
+"rgx-launcher --update" does the same from a terminal. To stop checking,
+set check_updates = false in rgx.toml.
 
 MIT licensed. Not affiliated with the makers of Black Souls or RPG Maker.

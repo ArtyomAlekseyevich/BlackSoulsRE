@@ -3,7 +3,7 @@
 //! The launcher: one small window that starts either the game (rgx-player)
 //! or the editor (rgx-editor), whichever the player picks.
 //!
-//! Usage: rgx-launcher [--start game|editor] [--shot <file.png>]
+//! Usage: rgx-launcher [--start game|editor] [--update] [--shot <file.png>]
 //!
 //! `--start` skips the window and starts that program straight away (for
 //! shortcuts).
@@ -14,8 +14,10 @@
 //! it found and can choose and remember another; the programs themselves
 //! still ask when none is found.
 //!
+//! `--update` installs a newer release, if there is one, and exits.
+//!
 //! Keys: Left / Right (or Tab) pick, Enter starts, P plays, E edits,
-//! M opens the Mods panel, Escape quits.
+//! M opens the Mods panel, U installs an update on offer, Escape quits.
 //!
 //! The Mods panel lists the folders in `mods/` with a switch for each
 //! (Up / Down, Enter or a click); switched-off mods are written to
@@ -27,12 +29,22 @@
 //! to the download and lets the player choose the RTP's folder, which is
 //! remembered as `rtp_dir`. Play then asks to be pressed twice, since the
 //! game would close on its first missing file.
+//!
+//! On start the launcher asks GitHub whether there is a newer release
+//! (`check_updates = false` in `rgx.toml` turns that off) and offers to
+//! install it (`update`). "Report a problem" in the footer packs the logs
+//! and settings into a zip and opens a new GitHub issue (`report`). What the
+//! launcher prints goes to `rgx-launcher.log`.
 
 use eframe::egui::{
     self, Align2, Color32, ColorImage, FontData, FontDefinitions, FontFamily, FontId, Mesh, Pos2, Rect, Sense,
     Stroke, TextureHandle, TextureOptions, Vec2,
 };
 use rgx_core::{home, rtp};
+use std::sync::mpsc::{self, Receiver};
+
+mod report;
+mod update;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
@@ -130,6 +142,15 @@ struct Launcher {
     rtp_recheck: u32,
     /// Play was pressed once despite the warning; the next press starts.
     play_anyway: bool,
+    update: Update,
+}
+
+/// Where the update check and install have got to.
+enum Update {
+    Idle,
+    Checking(Receiver<Result<Option<update::Release>, String>>),
+    Available(update::Release),
+    Installing(update::Release, Receiver<Result<(), String>>),
 }
 
 /// The list of mod folders with a switch for each.
@@ -206,8 +227,21 @@ impl Launcher {
             rtp_missing: false,
             rtp_recheck: 0,
             play_anyway: false,
+            update: Update::Idle,
         };
         l.check_rtp();
+        if let Ok(dir) = update::install_dir() {
+            update::clean_up(&dir);
+        }
+        if home::setting_bool(&l.home, "check_updates").unwrap_or(true)
+            && (l.shot.is_none() || std::env::var_os("RGX_UPDATE_URL").is_some())
+        {
+            let (tx, rx) = mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(update::check());
+            });
+            l.update = Update::Checking(rx);
+        }
         for _ in 0..36 {
             let mut e = l.new_ember();
             e.y = l.rand() * SIZE.y;
@@ -335,6 +369,100 @@ impl Launcher {
         }
     }
 
+    /// Picks up what the update thread found or did.
+    fn poll_update(&mut self, ctx: &egui::Context) {
+        match &self.update {
+            Update::Checking(rx) => match rx.try_recv() {
+                Ok(Ok(Some(release))) => self.update = Update::Available(release),
+                Ok(Ok(None)) => self.update = Update::Idle,
+                Ok(Err(e)) => {
+                    // Offline is normal; just note it in the log.
+                    eprintln!("update check failed: {e}");
+                    self.update = Update::Idle;
+                }
+                Err(_) => {}
+            },
+            Update::Installing(release, rx) => match rx.try_recv() {
+                Ok(Ok(())) => {
+                    let tag = release.tag.clone();
+                    // Start the new launcher and leave.
+                    match start_launcher() {
+                        Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                        Err(e) => self.status = Some((format!("Updated to {tag}; start the launcher again ({e})."), false)),
+                    }
+                    self.update = Update::Idle;
+                }
+                Ok(Err(e)) => {
+                    eprintln!("update failed: {e}");
+                    self.status = Some((format!("Update failed: {e}"), true));
+                    self.update = Update::Available(release.clone());
+                }
+                Err(_) => {}
+            },
+            _ => {}
+        }
+    }
+
+    fn install_update(&mut self) {
+        let Update::Available(release) = &self.update else { return };
+        let release = release.clone();
+        let dir = match update::install_dir() {
+            Ok(d) => d,
+            Err(e) => {
+                self.status = Some((format!("Update failed: {e}"), true));
+                return;
+            }
+        };
+        let (tx, rx) = mpsc::channel();
+        let job = release.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(update::install(&job, &dir));
+        });
+        self.status = None;
+        self.update = Update::Installing(release, rx);
+    }
+
+    fn report_problem(&mut self) {
+        match report::make(&self.home, self.game.as_deref()) {
+            Ok(path) => {
+                reveal(&path);
+                open_path(Path::new(&report::issue_url(&path)));
+                let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                self.status = Some((format!("Saved {name}: drag it into the issue page that opened."), false));
+            }
+            Err(e) => self.status = Some((format!("Could not make the report: {e}"), true)),
+        }
+    }
+
+    /// The update line at the top right: what is new, and the buttons.
+    fn update_banner(&mut self, ui: &mut egui::Ui, rect: Rect) {
+        let (text, links): (String, bool) = match &self.update {
+            Update::Available(r) => (format!("{} is out", r.tag), true),
+            Update::Installing(r, _) => (format!("Installing {}…", r.tag), false),
+            _ => return,
+        };
+        let area = Rect::from_min_max(Pos2::new(rect.right() - 420.0, rect.top() + 10.0), Pos2::new(rect.right() - 14.0, rect.top() + 30.0));
+        let mut install = false;
+        let mut notes = false;
+        ui.scope_builder(egui::UiBuilder::new().max_rect(area).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
+            ui.spacing_mut().item_spacing.x = 12.0;
+            if links {
+                notes = link(ui, "What's new").clicked();
+                install = link(ui, "Update now").clicked();
+            }
+            ui.label(egui::RichText::new(text).color(BONE).size(12.5));
+            diamond(ui.painter(), Pos2::new(ui.cursor().right() - 6.0, area.center().y), 3.0, GOLD);
+        });
+        if notes {
+            if let Update::Available(r) = &self.update {
+                open_path(Path::new(&r.page));
+            }
+        }
+        if install {
+            self.install_update();
+        }
+    }
+
     fn open_mods(&mut self) {
         self.mods = Some(ModsPanel::load(&self.home));
         self.status = None;
@@ -387,6 +515,9 @@ impl Launcher {
         if ctx.input(|i| i.key_pressed(Key::M)) {
             self.open_mods();
             return;
+        }
+        if ctx.input(|i| i.key_pressed(Key::U)) {
+            self.install_update();
         }
         let (left, right, tab, enter, play, edit, quit) = ctx.input(|i| {
             (
@@ -652,6 +783,7 @@ impl Launcher {
 impl eframe::App for Launcher {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let t = self.started.elapsed().as_secs_f32();
+        self.poll_update(ctx);
         self.rtp_recheck = self.rtp_recheck.saturating_sub(1);
         if self.rtp_recheck == 0 {
             self.check_rtp();
@@ -698,7 +830,7 @@ impl eframe::App for Launcher {
             );
             child.spacing_mut().item_spacing.x = 14.0;
             let (label, color) = match &self.game {
-                Some(dir) => (format!("Game: {}", short(dir, 46)), DIM),
+                Some(dir) => (format!("Game: {}", short(dir, 38)), DIM),
                 None => ("No game found yet".to_string(), Color32::from_rgb(230, 140, 110)),
             };
             child.label(egui::RichText::new(label).color(color).size(12.5));
@@ -714,6 +846,9 @@ impl eframe::App for Launcher {
                     let target = if file.is_file() { file } else { self.home.clone() };
                     open_path(&target);
                 }
+                if link(ui, "Report a problem").clicked() {
+                    self.report_problem();
+                }
                 if link(ui, "Mods").clicked() {
                     if self.mods.is_some() {
                         self.mods = None;
@@ -723,6 +858,8 @@ impl eframe::App for Launcher {
                 }
                 ui.checkbox(&mut self.keep_open, egui::RichText::new("Keep open").color(DIM).size(12.0));
             });
+
+            self.update_banner(ui, rect);
 
             if self.mods.is_some() {
                 let area = Rect::from_min_max(rect.min, Pos2::new(rect.right(), foot.top()));
@@ -773,6 +910,22 @@ fn start(program: Program, home: &Path) -> Result<(), String> {
         .spawn()
         .map(|_| ())
         .map_err(|e| format!("Could not start {}: {e}", path.display()))
+}
+
+/// Starts the launcher from beside this one, after an update replaced it.
+fn start_launcher() -> Result<(), String> {
+    let dir = update::install_dir()?;
+    let path = dir.join(format!("rgx-launcher{}", std::env::consts::EXE_SUFFIX));
+    Command::new(&path).current_dir(home::dir()).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// Shows `path` selected in the file manager (its folder, off Windows).
+fn reveal(path: &Path) {
+    if cfg!(windows) {
+        let _ = Command::new("explorer").arg(format!("/select,{}", path.display())).spawn();
+    } else if let Some(dir) = path.parent() {
+        open_path(dir);
+    }
 }
 
 fn serif() -> FontFamily {
@@ -855,6 +1008,7 @@ fn install_fonts(ctx: &egui::Context) {
 }
 
 fn main() -> eframe::Result<()> {
+    rgx_core::sessionlog::start(&home::dir(), "rgx-launcher");
     let mut shot = None;
     let mut open_mods = false;
     let mut args = std::env::args().skip(1);
@@ -877,8 +1031,29 @@ fn main() -> eframe::Result<()> {
                 }
                 return Ok(());
             }
+            "--update" => {
+                let code = match update::check().and_then(|found| match found {
+                    Some(r) => update::install_dir().and_then(|dir| update::install(&r, &dir)).map(|()| Some(r.tag)),
+                    None => Ok(None),
+                }) {
+                    Ok(Some(tag)) => {
+                        eprintln!("updated to {tag}");
+                        0
+                    }
+                    Ok(None) => {
+                        eprintln!("already up to date ({})", env!("CARGO_PKG_VERSION"));
+                        0
+                    }
+                    Err(e) => {
+                        eprintln!("update failed: {e}");
+                        1
+                    }
+                };
+                rgx_core::sessionlog::finish();
+                std::process::exit(code);
+            }
             "--help" | "-h" => {
-                println!("usage: rgx-launcher [--start game|editor] [--mods] [--shot <file.png>]");
+                println!("usage: rgx-launcher [--start game|editor] [--update] [--mods] [--shot <file.png>]");
                 return Ok(());
             }
             other => eprintln!("ignoring {other:?}"),
