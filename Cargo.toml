@@ -13,6 +13,7 @@ members = [
     "crates/editor",
     "crates/launcher",
 ]
+exclude = ["third_party"]
 
 [workspace.package]
 version = "0.2.2"
@@ -24,3 +25,9 @@ opt-level = 1
 # Image decoding, fonts and audio are too slow unoptimised.
 [profile.dev.package."*"]
 opt-level = 3
+
+# wgpu's OpenGL code with fixes for drivers older than GL 4.2; see
+# third_party/README.md.
+[patch.crates-io]
+wgpu-hal = { path = "third_party/wgpu-hal" }
+naga = { path = "third_party/naga" }

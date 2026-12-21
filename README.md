@@ -67,7 +67,7 @@ Included: `mods/lighting` (the map lighting), `mods/rebrand` (the title screen) 
 
 ## Building
 
-Requires Rust, Ruby 3.4 with headers, and a Vulkan, Metal or DirectX 12 GPU.
+Requires Rust, Ruby 3.4 with headers, and a GPU with Vulkan, Metal, DirectX 12 or OpenGL 3.3.
 
 ```sh
 cargo build --release

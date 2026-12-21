@@ -241,6 +241,9 @@ struct Gfx {
 
 impl Gfx {
     fn new(window: Arc<Window>, vsync: bool) -> Result<Self, Box<dyn Error>> {
+        // Each step is logged before it runs: if a driver crashes in one, the
+        // log's last line says which.
+        eprintln!("graphics: looking for an adapter");
         let instance = rgx_gfx::render::instance();
         let surface = instance.create_surface(window.clone())?;
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
@@ -248,6 +251,7 @@ impl Gfx {
             ..Default::default()
         }))
         .ok_or("no graphics adapter can draw to this window")?;
+        eprintln!("graphics: opening {}", rgx_gfx::render::adapter_name(&adapter));
         let (device, queue) =
             pollster::block_on(adapter.request_device(&rgx_gfx::render::device_descriptor(&adapter), None))
                 .map_err(|e| format!("{}: {e}", rgx_gfx::render::adapter_name(&adapter)))?;
@@ -276,7 +280,9 @@ impl Gfx {
             if limits.max_compute_workgroups_per_dimension > 0 { "yes" } else { "no" },
             config.format
         );
-        Ok(Gfx { surface, config, view_format, renderer: Renderer::new(device, queue) })
+        let renderer = Renderer::new(device, queue);
+        eprintln!("graphics: ready");
+        Ok(Gfx { surface, config, view_format, renderer })
     }
 
     fn resize(&mut self, width: u32, height: u32) {
@@ -910,6 +916,8 @@ fn run() -> i32 {
     // Settings, mods and saves live here; see `rgx_core::home`.
     let cwd = home::dir();
     let _ = CRASH_LOG_PATH.set(cwd.join(CRASH_LOG));
+    // A driver that crashes takes the process down without a panic.
+    rgx_core::nativecrash::log_to(&cwd.join(CRASH_LOG));
     let settings_path = cwd.join(settings::FILE_NAME);
     if cli.help {
         let loaded = settings::load_or_create(&settings_path, false);
