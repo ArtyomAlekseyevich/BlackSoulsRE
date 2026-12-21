@@ -1,12 +1,11 @@
 ## What's new
 
-- **Fix:** the game no longer closes without a word on graphics cards that lack compute support, such as older cards and drivers or OpenGL-only setups ([#2](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues/2)). Their lighting preview in the editor works now too.
-- **Errors are shown:** when the game or the renderer stops with an error, a message says what happened instead of the window just closing.
-- **Logs:** every run writes `rgx-player.log` with your graphics card, settings and everything the game printed, kept beside the player.
-- **Report a problem:** a new link at the bottom of the launcher packs the logs and settings into one zip and opens a new issue page to drag it into.
-- **Updates:** the launcher tells you when a new version is out and can install it with one click (**Update now**). Your settings and saves are kept. Turn the check off with `check_updates = false` in `rgx.toml`.
+- **Fix:** older graphics cards that run the game through OpenGL, such as Intel HD Graphics from around 2012, drew squashed pictures and wrong lighting. The same bug could use far too much graphics memory, which is the likely cause of the game closing at startup on them ([#2](https://github.com/ArtyomAlekseyevich/BlackSoulsRE/issues/2)).
+- **Fix:** the title screen is no longer black after choosing "To Title" in the game.
+- **Driver crashes are logged:** on Windows, when a graphics driver crashes, `rgx-crash.log` now says so and names the file at fault. If the game still closes on you, use **Report a problem** in the launcher.
+- **Editor:** pick a map's music and listen to it, and a more compact look.
 
-This is the last version you need to download by hand.
+If you have v0.2.2, the launcher offers this update by itself.
 
 ## Download
 
