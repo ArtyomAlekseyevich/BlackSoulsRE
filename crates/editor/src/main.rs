@@ -46,6 +46,7 @@ mod layers;
 mod lights;
 mod lightsel;
 mod lightui;
+mod music;
 mod outline;
 mod palette;
 mod play;
@@ -179,6 +180,8 @@ struct State {
     /// worked out; `progression_job` while it is being worked out.
     progression: Option<Vec<outline::Placed>>,
     progression_job: Option<std::thread::JoinHandle<Vec<outline::Placed>>>,
+    /// Plays a map's music from the Details panel.
+    music: music::Preview,
 }
 
 /// `name` as the editor should label it: translated when a translation
@@ -277,6 +280,7 @@ impl State {
             cmd: cmdui::CmdUi::default(),
             cmd_db: cmdtext::Db::default(),
             assets: cmdui::Assets::default(),
+            music: music::Preview::default(),
             char_names: Vec::new(),
             graphic: None,
             start: None,
@@ -608,6 +612,7 @@ impl State {
 
     fn select_map(&mut self, id: u32) {
         if self.current_map != Some(id) {
+            self.music.stop_all();
             self.selected_event = None;
             self.tools.light.sel.clear();
             self.failed_map = None;
@@ -834,6 +839,7 @@ impl State {
             self.log.push("No game folder to run".into());
             return;
         };
+        self.music.stop_all();
         if !self.save_all() {
             self.log.push("Not starting the game: saving failed".into());
             return;
@@ -936,6 +942,7 @@ impl State {
             Op::Move { event, to } => lm.doc.move_event(event, to.0, to.1),
             Op::Dup { event, to } => select = lm.doc.duplicate_event(event, to.0, to.1),
             Op::Delete(event) => lm.doc.delete_event(event),
+            Op::Music(track, play) => music::set(&mut lm.doc, track, &play, None),
             Op::Graphic { event, page, graphic } => graphic::apply(&mut lm.doc, event, page, &graphic),
             Op::AddLayer(ts) => {
                 let name = self.tilesets.iter().flatten().nth(ts).and_then(|t| t.as_ref()).map_or(String::new(), |t| t.name.clone());
@@ -1105,6 +1112,8 @@ impl TabViewer for State {
     fn scroll_bars(&self, tab: &Tab) -> [bool; 2] {
         match tab {
             Tab::Viewport | Tab::Palette | Tab::Commands => [false, false],
+            // Rows fit the panel's width instead of running past it.
+            Tab::Details => [false, true],
             _ => [true, true],
         }
     }
@@ -1144,15 +1153,15 @@ impl State {
                 self.cur().map_or((false, false, false), |lm| (lm.doc.can_undo(), lm.doc.can_redo(), lm.doc.dirty()));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 3.0;
-                let save = egui::Button::new("💾 Save").min_size(egui::vec2(28.0, 26.0));
+                let save = egui::Button::new("💾 Save").min_size(egui::vec2(26.0, 24.0));
                 if ui.add_enabled(dirty, save).on_hover_text("Save this map (Ctrl+S)").on_disabled_hover_text("No unsaved changes").clicked() {
                     self.save_current();
                 }
-                let redo = egui::Button::new("⟳").min_size(egui::vec2(28.0, 26.0));
+                let redo = egui::Button::new("⟳").min_size(egui::vec2(26.0, 24.0));
                 if ui.add_enabled(can_redo, redo).on_hover_text("Redo (Ctrl+Y / Ctrl+Shift+Z)").clicked() {
                     self.undo(true);
                 }
-                let undo = egui::Button::new("⟲").min_size(egui::vec2(28.0, 26.0));
+                let undo = egui::Button::new("⟲").min_size(egui::vec2(26.0, 24.0));
                 if ui.add_enabled(can_undo, undo).on_hover_text("Undo (Ctrl+Z)").clicked() {
                     self.undo(false);
                 }
@@ -1285,7 +1294,6 @@ impl State {
         use outline::MapSort;
         // Width of the progression position column.
         const STEP_W: f32 = 30.0;
-        ui.heading("Maps");
         let (sort_before, search_before) = (self.map_sort, self.map_search.clone());
         ui.horizontal(|ui| {
             egui::ComboBox::from_id_salt("outliner-sort")
@@ -1558,6 +1566,18 @@ impl State {
         let name_of = |n: &str| shown_name(tr, show_tr, n);
         let light_env = lightui::Env { cx: cmdtext::Ctx { db: &self.cmd_db, tr: show_tr.then_some(&self.tr) }, name_of: &name_of };
         let lights_to = self.current_map.map(|id| mod_lights_path(&self.mods_dir, &self.mod_name, id).display().to_string()).unwrap_or_default();
+        let (assets, preview, log) = (&self.assets, &mut self.music, &mut self.log);
+        let (files, vfs) = (&self.files, &self.vfs);
+        // A track's file by base name, whatever its extension.
+        let read_track = |t: music::Track, name: &str| -> Option<Vec<u8>> {
+            let (_, base) = files.iter().find(|(p, _)| {
+                let lower = p.to_lowercase();
+                lower.rsplit_once('/').is_some_and(|(dir, file)| {
+                    dir == t.folder() && file.rsplit_once('.').map_or(file, |(n, _)| n) == name.to_lowercase()
+                })
+            })?;
+            vfs.read(base).ok()
+        };
         let Some(lm) = self.current_map.and_then(|id| self.open.get_mut(&id)) else {
             ui.weak("Select a map in the Outliner or a file in the Content Browser.");
             return;
@@ -1599,9 +1619,16 @@ impl State {
                     ("Events", map.events.len().to_string()),
                 ],
             );
+            ui.add_space(4.0);
+            egui::CollapsingHeader::new(egui::RichText::new("🎵 Audio on entry").strong())
+                .id_salt("map-music-section")
+                .default_open(true)
+                .show(ui, |ui| {
+                    music::section(ui, &mut lm.doc, assets, preview, &read_track, log);
+                });
             if let Some(path) = &mod_path {
                 ui.separator();
-                ui.label(format!("Saves to {}", path.display()));
+                ui.label(egui::RichText::new(format!("Saves to {}", path.display())).small().weak());
                 // Revert also removes the mod's extra layers and lights.
                 let exists = path.is_file()
                     || mod_layers_path(mods_dir, mod_name, lm.id).is_file()
@@ -1616,15 +1643,15 @@ impl State {
             }
             if let Some(ts) = &lm.tileset {
                 ui.separator();
-                ui.strong("Tileset sheets");
-                let rows: Vec<(&str, String)> = rpg::SHEET_LABELS
-                    .iter()
-                    .zip(&ts.sheet_names)
-                    .map(|(l, n)| (*l, if n.is_empty() { "-".to_string() } else { n.clone() }))
-                    .collect();
-                grid(ui, "sheets", &rows);
+                egui::CollapsingHeader::new("Tileset sheets").id_salt("map-sheets-section").show(ui, |ui| {
+                    let rows: Vec<(&str, String)> = rpg::SHEET_LABELS
+                        .iter()
+                        .zip(&ts.sheet_names)
+                        .map(|(l, n)| (*l, if n.is_empty() { "-".to_string() } else { n.clone() }))
+                        .collect();
+                    grid(ui, "sheets", &rows);
+                });
             }
-            ui.separator();
             egui::CollapsingHeader::new("Lighting").id_salt(("map-lighting-section", lm.id)).show(ui, |ui| {
                 lightui::map_settings(ui, lm, ls, &light_env, picker, &lights_to);
             });
@@ -2080,10 +2107,10 @@ fn default_dock() -> DockState<Tab> {
     let surface = dock.main_surface_mut();
     // Outliner over the tile palette on the left; Details gets the whole
     // right side, since an event's pages need the height.
-    let [main, left] = surface.split_left(NodeIndex::root(), 0.18, vec![Tab::Outliner]);
-    surface.split_below(left, 0.48, vec![Tab::Palette]);
-    let [main, _] = surface.split_right(main, 0.73, vec![Tab::Details]);
-    surface.split_below(main, 0.76, vec![Tab::Log, Tab::Content]);
+    let [main, left] = surface.split_left(NodeIndex::root(), 0.2, vec![Tab::Outliner]);
+    surface.split_below(left, 0.45, vec![Tab::Palette]);
+    let [main, _] = surface.split_right(main, 0.7, vec![Tab::Details]);
+    surface.split_below(main, 0.8, vec![Tab::Log, Tab::Content]);
     dock
 }
 
@@ -2480,6 +2507,11 @@ impl Editor {
                                 sep(ui);
                                 let at = st.tools.hover.map_or("–, –".to_string(), |(x, y)| format!("{x}, {y}"));
                                 ui.label(egui::RichText::new(format!("⌖ {at}")).monospace()).on_hover_text("Tile under the cursor");
+                                ui.label(
+                                    egui::RichText::new(format!("{}×{} · {:.0}%", lm.doc.map.width, lm.doc.map.height, lm.camera.zoom * 100.0))
+                                        .color(weak),
+                                )
+                                .on_hover_text("Map size in tiles and zoom");
                                 sep(ui);
                                 let t = st.tools.tool;
                                 ui.label(format!("{} {}", keys::tool_icon(t), t.label()));

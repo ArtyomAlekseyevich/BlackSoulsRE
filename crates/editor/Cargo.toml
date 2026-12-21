@@ -10,6 +10,8 @@ rgx-tilemap = { path = "../tilemap" }
 rgx-bitmap = { path = "../bitmap" }
 # The game's renderer, for the lighting preview.
 rgx-gfx = { path = "../gfx" }
+# Previews a map's music.
+rgx-audio = { path = "../audio" }
 # Turns pixels read back from it into an egui image without copying.
 bytemuck = { version = "1", features = ["extern_crate_alloc"] }
 eframe = "0.29"

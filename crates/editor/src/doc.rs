@@ -57,6 +57,9 @@ pub enum Edit {
     Layers { before: Vec<ExtraLayer>, after: Vec<ExtraLayer>, merge: Option<String> },
     /// The map's light file changed (lights added, moved, removed, settings).
     Lights { before: Box<LightFile>, after: Box<LightFile>, merge: Option<String> },
+    /// Map-wide fields (`@bgm`, `@autoplay_bgm`, ...) set, as (name,
+    /// override) where `None` is the value as loaded.
+    Props { before: Vec<(String, Option<Value>)>, after: Vec<(String, Option<Value>)>, merge: Option<String> },
     /// Several edits as one step, applied in order (undone in reverse).
     Group(Vec<Edit>),
 }
@@ -66,7 +69,7 @@ impl Edit {
     fn touches_tiles(&self) -> bool {
         match self {
             Edit::Tiles(_) | Edit::ExtraTiles { .. } | Edit::Layers { .. } => true,
-            Edit::Event { .. } | Edit::Lights { .. } => false,
+            Edit::Event { .. } | Edit::Lights { .. } | Edit::Props { .. } => false,
             Edit::Group(list) => list.iter().any(Edit::touches_tiles),
         }
     }
@@ -95,6 +98,8 @@ pub struct MapDoc {
     pub lights: LightFile,
     /// The lights as loaded or last saved, to tell whether the file changed.
     lights_loaded: LightFile,
+    /// Map-wide fields set in the editor, patched over `source` on save.
+    props: Vec<(String, Value)>,
     undo: Vec<Step>,
     redo: Vec<Step>,
     next_serial: u64,
@@ -124,6 +129,7 @@ impl MapDoc {
             extra_loaded: Vec::new(),
             lights: LightFile::default(),
             lights_loaded: LightFile::default(),
+            props: Vec::new(),
             undo: Vec::new(),
             redo: Vec::new(),
             next_serial: 1,
@@ -151,6 +157,48 @@ impl MapDoc {
 
     pub fn can_redo(&self) -> bool {
         !self.redo.is_empty()
+    }
+
+    // ---- map-wide fields
+
+    /// A map-wide field (an instance variable of the map object, as
+    /// `"@bgm"`), as edited.
+    pub fn prop(&self, name: &str) -> Option<&Value> {
+        self.props.iter().find(|(n, _)| n == name).map(|(_, v)| v).or_else(|| self.source.ivar(name))
+    }
+
+    fn put_prop(&mut self, name: &str, v: Option<Value>) {
+        self.props.retain(|(n, _)| n != name);
+        if let Some(v) = v {
+            self.props.push((name.to_string(), v));
+        }
+    }
+
+    /// Records and applies a change to map-wide fields as one step; `merge`
+    /// as for [`MapDoc::change_event`].
+    pub fn set_props(&mut self, fields: &[(&str, Value)], merge: Option<String>) {
+        if fields.iter().all(|(n, v)| self.prop(n) == Some(v)) {
+            return;
+        }
+        let over = |d: &MapDoc, n: &str| d.props.iter().find(|(k, _)| k == n).map(|(_, v)| v.clone());
+        let before: Vec<(String, Option<Value>)> = fields.iter().map(|(n, _)| (n.to_string(), over(self, n))).collect();
+        // Back to the loaded value: drop the override instead of keeping a copy.
+        let after: Vec<(String, Option<Value>)> =
+            fields.iter().map(|(n, v)| (n.to_string(), (self.source.ivar(n) != Some(v)).then(|| v.clone()))).collect();
+        for (n, v) in &after {
+            self.put_prop(n, v.clone());
+        }
+        if let (Some(key), false) = (&merge, self.seal) {
+            if let Some(Step { edit: Edit::Props { after: pafter, merge: Some(pk), .. }, .. }) = self.undo.last_mut() {
+                let same_fields = pafter.len() == after.len() && pafter.iter().zip(&after).all(|(a, b)| a.0 == b.0);
+                if pk == key && same_fields {
+                    *pafter = after;
+                    self.redo.clear();
+                    return;
+                }
+            }
+        }
+        self.push(Edit::Props { before, after, merge });
     }
 
     // ---- events
@@ -494,6 +542,11 @@ impl MapDoc {
             Edit::Lights { before, after, .. } => {
                 self.lights = if forward { (**after).clone() } else { (**before).clone() };
             }
+            Edit::Props { before, after, .. } => {
+                for (n, v) in if forward { after } else { before } {
+                    self.put_prop(n, v.clone());
+                }
+            }
             Edit::Group(list) => {
                 if forward {
                     list.iter().for_each(|e| self.apply(e, true));
@@ -539,6 +592,9 @@ impl MapDoc {
         };
         if original_events != Some(&self.events) {
             v.set_ivar("@events", Value::Hash(self.events.clone()));
+        }
+        for (name, value) in &self.props {
+            v.set_ivar(name, value.clone());
         }
         v
     }

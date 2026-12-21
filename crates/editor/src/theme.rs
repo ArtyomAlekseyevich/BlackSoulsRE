@@ -1,5 +1,5 @@
 //! The editor's look: a neutral dark (or light) theme with one accent
-//! colour, rounded widgets, roomier spacing, and matching dock tabs. Also
+//! colour, rounded widgets, compact spacing, and matching dock tabs. Also
 //! small shared pieces of UI chrome (empty-state hints, toolbar buttons).
 
 use eframe::egui::{self, Color32, FontFamily, FontId, Margin, Rounding, Shadow, Stroke, TextStyle, Vec2};
@@ -177,21 +177,21 @@ pub fn apply(ctx: &egui::Context, theme: Theme) {
         (TextStyle::Small, FontId::new(11.0, FontFamily::Proportional)),
         (TextStyle::Body, FontId::new(14.0, FontFamily::Proportional)),
         (TextStyle::Button, FontId::new(14.0, FontFamily::Proportional)),
-        (TextStyle::Heading, FontId::new(19.0, FontFamily::Proportional)),
+        (TextStyle::Heading, FontId::new(16.0, FontFamily::Proportional)),
         (TextStyle::Monospace, FontId::new(13.0, FontFamily::Monospace)),
     ]
     .into();
 
     let s = &mut style.spacing;
-    s.item_spacing = Vec2::new(8.0, 6.0);
-    s.button_padding = Vec2::new(8.0, 3.0);
-    s.interact_size = Vec2::new(40.0, 24.0);
+    s.item_spacing = Vec2::new(6.0, 4.0);
+    s.button_padding = Vec2::new(6.0, 2.0);
+    s.interact_size = Vec2::new(36.0, 22.0);
     s.icon_width = 16.0;
     s.icon_width_inner = 9.0;
     s.icon_spacing = 6.0;
-    s.indent = 18.0;
+    s.indent = 14.0;
     s.menu_margin = Margin::same(6.0);
-    s.window_margin = Margin::same(12.0);
+    s.window_margin = Margin::same(10.0);
     s.combo_height = 300.0;
     style.interaction.tooltip_delay = 0.35;
     ctx.set_style(style);
@@ -207,7 +207,7 @@ pub fn dock_style(style: &egui::Style) -> egui_dock::Style {
     let body = v.panel_fill;
     let weak = v.weak_text_color();
     d.tab_bar.bg_fill = bar;
-    d.tab_bar.height = 30.0;
+    d.tab_bar.height = 26.0;
     d.tab_bar.hline_color = v.widgets.noninteractive.bg_stroke.color;
     d.tab_bar.rounding = Rounding { nw: 6.0, ne: 6.0, sw: 0.0, se: 0.0 };
     let top = Rounding { nw: 6.0, ne: 6.0, sw: 0.0, se: 0.0 };
@@ -230,13 +230,13 @@ pub fn dock_style(style: &egui::Style) -> egui_dock::Style {
     d.tab.tab_body.bg_fill = body;
     d.tab.tab_body.stroke = Stroke::new(1.0f32, line);
     d.tab.tab_body.rounding = Rounding { nw: 0.0, ne: 0.0, sw: 6.0, se: 6.0 };
-    d.tab.tab_body.inner_margin = Margin::symmetric(8.0, 6.0);
+    d.tab.tab_body.inner_margin = Margin::symmetric(6.0, 4.0);
     d.buttons.close_tab_color = weak;
-    d.separator.width = 3.0;
+    d.separator.width = 2.0;
     d.separator.color_idle = bar;
     d.separator.color_hovered = v.selection.bg_fill;
     d.separator.color_dragged = v.selection.bg_fill;
-    d.dock_area_padding = Some(Margin::same(4.0));
+    d.dock_area_padding = Some(Margin::same(2.0));
     d.main_surface_border_stroke = Stroke::NONE;
     d.overlay.selection_color = v.selection.bg_fill.gamma_multiply(0.35);
     d
@@ -265,7 +265,7 @@ pub fn tool_toggle(ui: &mut egui::Ui, on: bool, icon: &str, label: &str) -> egui
     if on {
         rt = rt.color(ui.visuals().selection.stroke.color);
     }
-    let mut b = egui::Button::new(rt).min_size(Vec2::new(28.0, 26.0));
+    let mut b = egui::Button::new(rt).min_size(Vec2::new(26.0, 24.0));
     b = if on { b.fill(ui.visuals().selection.bg_fill) } else { b.fill(Color32::TRANSPARENT) };
     ui.add(b)
 }

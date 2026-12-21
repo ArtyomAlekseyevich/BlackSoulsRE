@@ -183,8 +183,6 @@ pub fn list(
                 action = Some((i, "delete"));
             }
         });
-    } else if n == 0 {
-        ui.weak("Pick a tile from another tileset to add a layer.");
     }
     match action {
         Some((i, "up")) | Some((i, "down")) => {

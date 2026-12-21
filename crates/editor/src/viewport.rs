@@ -548,9 +548,6 @@ pub fn view_bar(ui: &mut egui::Ui, lm: &mut LoadedMap, opts: &mut ViewOptions) {
     ui.checkbox(&mut opts.grid, "Grid").on_hover_text("Draw the tile grid");
     ui.checkbox(&mut opts.markers, "Events").on_hover_text("Outline the map's events");
     lightui::view_toggle(ui, lm, opts);
-    ui.separator();
-    ui.weak(format!("{}×{}  ·  {:.0}%", lm.doc.map.width, lm.doc.map.height, lm.camera.zoom * 100.0))
-        .on_hover_text("Map size in tiles and zoom");
 }
 
 /// Draws the viewport for `lm` and handles its input. `selected` is the
@@ -563,9 +560,8 @@ pub fn show(
     tools: &mut ToolState,
 ) -> Vec<String> {
     let mut log = Vec::new();
-    let status_h = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y * 2.0;
     let avail = ui.available_size();
-    let size = egui::vec2(avail.x.max(1.0), (avail.y - status_h).max(1.0));
+    let size = egui::vec2(avail.x.max(1.0), avail.y.max(1.0));
     let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
     let origin = rect.min;
     let o = [origin.x, origin.y];
@@ -1005,11 +1001,23 @@ pub fn show(
         }
         None => match tools.tool {
             Tool::Lights => lightui::help().into(),
-            _ => "Hover the map to see the tiles, shadows and region under the cursor.".into(),
+            _ => String::new(),
         },
     };
-    let color = if hover_tile.is_some() { ui.visuals().text_color() } else { ui.visuals().weak_text_color() };
-    ui.add(egui::Label::new(egui::RichText::new(status).monospace().color(color)).truncate());
+    // What is under the cursor, on a strip over the bottom of the viewport
+    // rather than a row of its own.
+    if !status.is_empty() {
+        let v = ui.visuals();
+        let color = if hover_tile.is_some() { v.strong_text_color() } else { v.text_color() };
+        let font = egui::TextStyle::Monospace.resolve(ui.style());
+        let galley = ui.painter().layout(status, font, color, rect.width() - 16.0);
+        let pad = egui::vec2(6.0, 3.0);
+        let at = egui::pos2(rect.left() + 6.0, rect.bottom() - 6.0 - galley.size().y - pad.y * 2.0);
+        let bg = egui::Rect::from_min_size(at, galley.size() + pad * 2.0);
+        let painter = ui.painter_at(rect);
+        painter.rect_filled(bg, 4.0, egui::Color32::from_black_alpha(170));
+        painter.galley(at + pad, galley, color);
+    }
     if !lit {
         lm.return_quads(range, (passes, extra_passes));
     }

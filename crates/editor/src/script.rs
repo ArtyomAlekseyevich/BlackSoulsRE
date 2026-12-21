@@ -67,6 +67,8 @@
 //!                         ambient sources (black outside sources) | clear
 //! darkness D              0..1
 //! lighting on|off         the viewport's lighting preview
+//! music bgm|bgs NAME [VOL [PITCH]]   the track the map starts on entry
+//! music bgm|bgs keep|none            leave what plays / stop it
 //! undo / redo / save
 //! revert                  ask to revert the map (shows the confirmation)
 //! play                    save and start the game (it is stopped when the
@@ -135,6 +137,7 @@ pub enum Op {
     RenameLayer(usize, String),
     Graphic { event: u32, page: usize, graphic: GraphicSpec },
     Light(LightOp),
+    Music(crate::music::Track, crate::music::Play),
     Undo,
     Redo,
     Save,
@@ -389,6 +392,25 @@ pub fn parse(script: &str) -> Result<Vec<Op>, String> {
                     "off" => false,
                     o => return Err(format!("expected on/off, found {o:?}")),
                 }))
+            }
+            "music" => {
+                use crate::music::{Play, Track};
+                let track = match args.first() {
+                    Some(&"bgm") => Track::Bgm,
+                    Some(&"bgs") => Track::Bgs,
+                    _ => return Err(format!("`music` needs bgm or bgs: {raw:?}")),
+                };
+                let play = match &args[1..] {
+                    ["keep"] => Play::Keep,
+                    ["none"] => Play::Silence,
+                    [name, rest @ ..] if rest.len() <= 2 => Play::File {
+                        name: name.to_string(),
+                        volume: rest.first().map_or(Ok(100), |v| num(v, "volume"))?,
+                        pitch: rest.get(1).map_or(Ok(100), |v| num(v, "pitch"))?,
+                    },
+                    _ => return Err(format!("`music` takes a track and a file name, keep or none: {raw:?}")),
+                };
+                Op::Music(track, play)
             }
             "undo" => {
                 need(0)?;

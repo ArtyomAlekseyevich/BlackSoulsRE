@@ -3221,6 +3221,7 @@ dependencies = [
  "egui_dock",
  "image",
  "rfd",
+ "rgx-audio",
  "rgx-bitmap",
  "rgx-core",
  "rgx-formats",

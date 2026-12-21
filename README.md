@@ -14,7 +14,7 @@ A new engine and map editor for **Black Souls** (and other RPG Maker VX Ace game
 - **Battle screen:** a new party HUD with portraits and animated bars, damage numbers, and enemy targeting on the field.
 - **Controls:** WASD, mouse (click to walk) and gamepads.
 - **Mods:** loose files in `mods/` load on top of the game.
-- **Editor:** maps, events, tilesets and lighting, with a live in-game preview.
+- **Editor:** maps, events, tilesets, lighting and map music, with a live in-game preview.
 
 > No game files are included. You need your own copy of Black Souls.
 
