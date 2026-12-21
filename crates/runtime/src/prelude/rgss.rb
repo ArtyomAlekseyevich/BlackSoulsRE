@@ -853,7 +853,10 @@ module Graphics
 
     # Blends from the frozen picture to the current one. `filename` names a
     # greyscale image that shapes the blend into a wipe.
+    # Like the original runtime, it also brings brightness back to full, so
+    # a scene entered after `fadeout` (e.g. "To Title") does not stay black.
     def transition(duration = 10, filename = "", vague = 40)
+      self.brightness = 255
       return unless @frozen
       mask = filename.to_s.empty? ? nil : (Bitmap.new(filename) rescue nil)
       duration.to_i.times do |i|
